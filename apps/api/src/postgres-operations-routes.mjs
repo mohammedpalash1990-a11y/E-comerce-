@@ -6,7 +6,9 @@ import {
   normPhone,
   validPhone,
   validEmail,
-  text
+  text,
+  hashPassword,
+  checkPassword
 } from './postgres-shared.mjs';
 import {
   money,
@@ -307,6 +309,17 @@ export function registerPostgresOperationsRoutes(route, ok, { database, orderLif
     return ok({ id: bid, slug }, 201);
   });
 
+  route('PUT', '/api/v1/admin/brands/:slug', ['ADMIN'], async ({ user, params, body }) => {
+    const existing = await q('SELECT id,slug,name FROM brands WHERE slug=?').get(params[0]);
+    if (!existing) throw new HttpError(404, 'Brand not found');
+    const name = text(body.name, 80, 'ব্র্যান্ড নাম');
+    const dup = await q('SELECT 1 FROM brands WHERE lower(name)=lower(?) AND id<>?').get(name, existing.id);
+    if (dup) throw new HttpError(409, 'এই ব্র্যান্ড নামটি ইতিমধ্যে আছে');
+    await q('UPDATE brands SET name=? WHERE id=?').run(name, existing.id);
+    await audit(user.id, 'BRAND_EDIT', 'brand', existing.slug, { from: existing.name, to: name });
+    return ok({ id: existing.id, slug: existing.slug, name });
+  });
+
   route('DELETE', '/api/v1/admin/brands/:slug', ['ADMIN'], async ({ user, params }) => {
     await database.tx(async () => {
       await q('UPDATE products SET brand_id=NULL WHERE brand_id=(SELECT id FROM brands WHERE slug=?)').run(params[0]);
@@ -474,6 +487,34 @@ export function registerPostgresOperationsRoutes(route, ok, { database, orderLif
     });
   });
 
+  route('GET', '/api/v1/admin/payments', ['ADMIN'], async ({ url }) => {
+    const st = String(url?.searchParams?.get('status') || '').trim().toUpperCase();
+    const method = String(url?.searchParams?.get('method') || '').trim().toUpperCase();
+    const where = [];
+    const args = [];
+    if (st) { where.push('p.status=?'); args.push(st); }
+    if (method) { where.push('p.method=?'); args.push(method); }
+    const rows = await q(`SELECT p.id,p.order_id,p.method,p.amount_paisa,p.status,p.gateway_txn_id,p.created_at,p.updated_at,
+      u.name AS customer_name,u.phone AS customer_phone
+      FROM payments p JOIN orders o ON o.id=p.order_id JOIN users u ON u.id=o.user_id
+      ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+      ORDER BY p.created_at DESC,p.id DESC LIMIT ?`).all(...args, lim(url, 200));
+    return ok(rows.map(p => ({
+      id: p.id,
+      order_id: p.order_id,
+      orderNumber: orderNo(p.order_id),
+      customer_name: p.customer_name,
+      customer_phone: p.customer_phone,
+      method: p.method,
+      amount_paisa: Number(p.amount_paisa),
+      amount_bdt: bdt(p.amount_paisa),
+      status: p.status,
+      gateway_txn_id: p.gateway_txn_id || null,
+      created_at: p.created_at,
+      updated_at: p.updated_at
+    })));
+  });
+
   route('GET', '/api/v1/admin/finance/transactions', ['ADMIN'], async ({ url }) => {
     const kind = url.searchParams.get('kind');
     const rows = await q(`SELECT id,kind,order_id,seller_order_id,seller_id,amount_paisa,ref,created_at
@@ -492,8 +533,16 @@ export function registerPostgresOperationsRoutes(route, ok, { database, orderLif
   });
 
   route('GET', '/api/v1/admin/audit-logs', ['ADMIN'], async ({ url }) => {
-    const rows = await q('SELECT id,actor_id,action,entity,entity_id,detail,created_at FROM audit_logs ORDER BY created_at DESC,id DESC LIMIT ?')
-      .all(lim(url, 200));
+    const rawQ = String(url?.searchParams?.get('q') || '').trim().slice(0, 80);
+    if (!rawQ) {
+      const rows = await q('SELECT id,actor_id,action,entity,entity_id,detail,created_at FROM audit_logs ORDER BY created_at DESC,id DESC LIMIT ?')
+        .all(lim(url, 200));
+      return ok(rows);
+    }
+    const term = '%' + rawQ + '%';
+    const rows = await q(`SELECT id,actor_id,action,entity,entity_id,detail,created_at FROM audit_logs
+      WHERE action ILIKE ? OR entity ILIKE ? OR COALESCE(entity_id,'') ILIKE ? OR COALESCE(detail,'') ILIKE ?
+      ORDER BY created_at DESC,id DESC LIMIT ?`).all(term, term, term, term, lim(url, 200));
     return ok(rows);
   });
 
@@ -558,4 +607,77 @@ export function registerPostgresOperationsRoutes(route, ok, { database, orderLif
     });
     return ok(nextConfig);
   });
+
+  // ---------- Roles & Admin Access Management ----------
+  const RBAC_ROLES = [
+    {
+      role: 'ADMIN',
+      label_bn: 'প্ল্যাটফর্ম অ্যাডমিন',
+      label_en: 'Platform Admin',
+      permissions: ['customers.manage', 'sellers.approve_suspend', 'products.moderate_edit', 'orders.override_refund', 'payments.inspect', 'payouts.decide', 'inventory.approve', 'catalog.manage', 'reviews.moderate', 'settings.configure', 'roles.manage']
+    },
+    {
+      role: 'SELLER',
+      label_bn: 'ভেরিফায়েড বিক্রেতা',
+      label_en: 'Verified Seller',
+      permissions: ['shop.profile_edit', 'products.own_crud', 'inventory.own_adjust_request', 'orders.own_fulfill', 'courier.own_book', 'finance.own_ledger', 'payouts.own_request', 'reviews.own_view']
+    },
+    {
+      role: 'CUSTOMER',
+      label_bn: 'গ্রাহক',
+      label_en: 'Customer',
+      permissions: ['catalog.browse', 'cart.manage', 'wishlist.manage', 'checkout.place_order', 'payments.pay_own', 'orders.own_track_cancel', 'reviews.verified_post', 'addresses.manage']
+    }
+  ];
+
+  route('GET', '/api/v1/admin/roles', ['ADMIN'], async ({ user }) => {
+    const [counts, adminRows] = await Promise.all([
+      q("SELECT role, COUNT(*)::int AS total, SUM(CASE WHEN status='ACTIVE' THEN 1 ELSE 0 END)::int AS active, SUM(CASE WHEN status='SUSPENDED' THEN 1 ELSE 0 END)::int AS suspended FROM users GROUP BY role").all(),
+      q("SELECT id,name,phone,email,status,created_at FROM users WHERE role='ADMIN' ORDER BY created_at ASC,id ASC").all()
+    ]);
+    const byRole = Object.fromEntries(counts.map(r => [r.role, { total: Number(r.total || 0), active: Number(r.active || 0), suspended: Number(r.suspended || 0) }]));
+    return ok({
+      roles: RBAC_ROLES.map(r => ({ ...r, ...(byRole[r.role] || { total: 0, active: 0, suspended: 0 }) })),
+      admins: adminRows.map(a => ({ id: a.id, name: a.name, phone: a.phone, email: a.email || null, status: a.status, created_at: a.created_at, is_self: a.id === user.id }))
+    });
+  });
+
+  route('POST', '/api/v1/admin/admins', ['ADMIN'], async ({ user, body }) => {
+    const name = text(body.name, 100, 'অ্যাডমিনের নাম');
+    const phone = normPhone(body.phone);
+    const email = text(body.email, 160, 'ইমেইল', { required: false }).toLowerCase() || null;
+    if (!validPhone(phone) || (email && !validEmail(email))) throw bad('মোবাইল বা ইমেইল সঠিক নয়');
+    checkPassword(body.password);
+    const phoneDup = await q('SELECT 1 FROM users WHERE phone=?').get(phone);
+    const emailDup = email ? await q('SELECT 1 FROM users WHERE lower(email)=?').get(email) : null;
+    if (phoneDup || emailDup) throw new HttpError(409, 'এই মোবাইল বা ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে');
+    const adminId = id(), stamp = now();
+    await database.tx(async () => {
+      await q("INSERT INTO users(id,phone,email,name,password,role,status,phone_verified,email_verified,created_at) VALUES(?,?,?,?,?,'ADMIN','ACTIVE',1,?,?)")
+        .run(adminId, phone, email, name, hashPassword(body.password), email ? 1 : 0, stamp);
+      await audit(user.id, 'ADMIN_CREATE', 'user', adminId, { phone, email });
+    });
+    return ok({ id: adminId, name, phone, email, role: 'ADMIN', status: 'ACTIVE', created_at: stamp }, 201);
+  });
+
+  for (const [act, nextStatus] of [['suspend', 'SUSPENDED'], ['activate', 'ACTIVE']]) {
+    route('POST', '/api/v1/admin/admins/:id/' + act, ['ADMIN'], async ({ user, params }) => {
+      if (nextStatus === 'SUSPENDED' && params[0] === user.id) {
+        throw new HttpError(409, 'নিজের অ্যাডমিন অ্যাকাউন্ট সাসপেন্ড করা যাবে না');
+      }
+      await database.tx(async () => {
+        const admins = await q("SELECT id,status FROM users WHERE role='ADMIN' FOR UPDATE").all();
+        const target = admins.find(a => a.id === params[0]);
+        if (!target) throw new HttpError(404, 'Admin account not found');
+        if (nextStatus === 'SUSPENDED') {
+          const otherActive = admins.filter(a => a.status === 'ACTIVE' && a.id !== target.id).length;
+          if (otherActive < 1) throw new HttpError(409, 'অন্তত একজন সক্রিয় অ্যাডমিন থাকতে হবে');
+        }
+        await q("UPDATE users SET status=? WHERE id=? AND role='ADMIN'").run(nextStatus, target.id);
+        if (nextStatus === 'SUSPENDED') await q('DELETE FROM sessions WHERE user_id=?').run(target.id);
+        await audit(user.id, 'ADMIN_' + nextStatus, 'user', target.id);
+      });
+      return ok({ id: params[0], status: nextStatus });
+    });
+  }
 }

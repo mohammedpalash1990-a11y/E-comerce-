@@ -1,4 +1,4 @@
-import { q, tx, id, now, audit, notify, text, bad, money, HttpError, bdt, orderNo, normPhone, validPhone, validEmail, slugify } from './core.mjs';
+import { q, tx, id, now, audit, notify, text, bad, money, HttpError, bdt, orderNo, normPhone, validPhone, validEmail, slugify, hashPassword, checkPassword } from './core.mjs';
 import { applyParentStatus, orderView, sellerBalance, conflict } from './orders.mjs';
 import { productFields, parseImages, saveImages, bookShipment, updateShipment } from './routes_seller.mjs';
 import { productView, loadStorefrontConfig } from './routes_public.mjs';
@@ -126,6 +126,15 @@ export default function register(route, ok) {
   route('PUT', '/api/v1/admin/categories/:slug', A, ({ user, params, body }) => { if (!q('UPDATE categories SET name_bn=?,name_en=? WHERE slug=?').run(text(body.name_bn, 80, 'বাংলা নাম'), text(body.name_en, 80, 'ইংরেজি নাম', { required: false }), params[0]).changes) throw new HttpError(404, 'Not found'); audit(user.id, 'CATEGORY_EDIT', 'category', params[0]); return ok({ slug: params[0] }); });
   route('DELETE', '/api/v1/admin/categories/:slug', A, ({ user, params }) => { if (q('SELECT 1 FROM products p JOIN categories c ON c.id=p.category_id WHERE c.slug=? LIMIT 1').get(params[0])) throw new HttpError(409, 'ক্যাটাগরিতে পণ্য আছে'); q('DELETE FROM categories WHERE slug=?').run(params[0]); audit(user.id, 'CATEGORY_DELETE', 'category', params[0]); return ok({ deleted: true }); });
   route('POST', '/api/v1/admin/brands', A, ({ user, body }) => { const name = text(body.name, 80, 'ব্র্যান্ড নাম'), bid = id(); q('INSERT INTO brands VALUES(?,?,?)').run(bid, slugify(name), name); audit(user.id, 'BRAND_CREATE', 'brand', bid); return ok({ id: bid, slug: slugify(name) }, 201); });
+  route('PUT', '/api/v1/admin/brands/:slug', A, ({ user, params, body }) => {
+    const existing = q('SELECT id,slug,name FROM brands WHERE slug=?').get(params[0]);
+    if (!existing) throw new HttpError(404, 'Brand not found');
+    const name = text(body.name, 80, 'ব্র্যান্ড নাম');
+    if (q('SELECT 1 FROM brands WHERE lower(name)=lower(?) AND id<>?').get(name, existing.id)) throw new HttpError(409, 'এই ব্র্যান্ড নামটি ইতিমধ্যে আছে');
+    q('UPDATE brands SET name=? WHERE id=?').run(name, existing.id);
+    audit(user.id, 'BRAND_EDIT', 'brand', existing.slug, { from: existing.name, to: name });
+    return ok({ id: existing.id, slug: existing.slug, name });
+  });
   route('DELETE', '/api/v1/admin/brands/:slug', A, ({ user, params }) => { q('UPDATE products SET brand_id=NULL WHERE brand_id=(SELECT id FROM brands WHERE slug=?)').run(params[0]); q('DELETE FROM brands WHERE slug=?').run(params[0]); audit(user.id, 'BRAND_DELETE', 'brand', params[0]); return ok({ deleted: true }); });
 
   // ----- reviews moderation -----
@@ -220,6 +229,33 @@ export default function register(route, ok) {
     return ok({ gross_sales_bdt: bdt(gross), refunds_bdt: bdt(refunds), net_sales_bdt: bdt(gross - refunds), platform_commission_bdt: bdt(n("SELECT COALESCE(SUM(amount_paisa),0) n FROM transactions WHERE kind='COMMISSION'")),
       seller_available_balance_bdt: bdt(avail), seller_pending_balance_bdt: bdt(n("SELECT COALESCE(SUM(net_paisa),0) n FROM seller_orders WHERE status IN('CONFIRMED','PROCESSING','SHIPPED')")),
       paid_out_bdt: bdt(n("SELECT COALESCE(SUM(amount_paisa),0) n FROM payouts WHERE status='APPROVED'")), pending_payouts_bdt: bdt(n("SELECT COALESCE(SUM(amount_paisa),0) n FROM payouts WHERE status='REQUESTED'")) });
+  });
+  route('GET', '/api/v1/admin/payments', A, ({ url }) => {
+    const st = String(url.searchParams.get('status') || '').trim().toUpperCase();
+    const method = String(url.searchParams.get('method') || '').trim().toUpperCase();
+    const where = [];
+    const args = [];
+    if (st) { where.push('p.status=?'); args.push(st); }
+    if (method) { where.push('p.method=?'); args.push(method); }
+    const sql = `SELECT p.id,p.order_id,p.method,p.amount_paisa,p.status,p.gateway_txn_id,p.created_at,p.updated_at,
+      u.name AS customer_name,u.phone AS customer_phone
+      FROM payments p JOIN orders o ON o.id=p.order_id JOIN users u ON u.id=o.user_id
+      ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+      ORDER BY p.created_at DESC,p.id DESC LIMIT ?`;
+    return ok(q(sql).all(...args, lim(url, 200)).map(p => ({
+      id: p.id,
+      order_id: p.order_id,
+      orderNumber: orderNo(p.order_id),
+      customer_name: p.customer_name,
+      customer_phone: p.customer_phone,
+      method: p.method,
+      amount_paisa: Number(p.amount_paisa),
+      amount_bdt: bdt(p.amount_paisa),
+      status: p.status,
+      gateway_txn_id: p.gateway_txn_id || null,
+      created_at: p.created_at,
+      updated_at: p.updated_at
+    })));
   });
   route('GET', '/api/v1/admin/finance/transactions', A, ({ url }) => { const k = url.searchParams.get('kind');
     return ok(q('SELECT id,kind,order_id,seller_order_id,seller_id,amount_paisa,ref,created_at FROM transactions' + (k ? ' WHERE kind=?' : '') + ' ORDER BY created_at DESC,id DESC LIMIT ?').all(...(k ? [k] : []), lim(url, 200)).map(t => ({ ...t, amount_bdt: bdt(t.amount_paisa) }))); });
@@ -326,16 +362,37 @@ export default function register(route, ok) {
       }
     });
   });
-  route('GET', '/api/v1/admin/audit-logs', A, ({ url }) => ok(q('SELECT id,actor_id,action,entity,entity_id,detail,created_at FROM audit_logs ORDER BY created_at DESC,id DESC LIMIT ?').all(lim(url, 200))));
+  route('GET', '/api/v1/admin/audit-logs', A, ({ url }) => {
+    const rawQ = String(url.searchParams.get('q') || '').trim().slice(0, 80);
+    if (!rawQ) {
+      return ok(q('SELECT id,actor_id,action,entity,entity_id,detail,created_at FROM audit_logs ORDER BY created_at DESC,id DESC LIMIT ?').all(lim(url, 200)));
+    }
+    const term = '%' + rawQ + '%';
+    return ok(q(`SELECT id,actor_id,action,entity,entity_id,detail,created_at FROM audit_logs
+      WHERE action LIKE ? OR entity LIKE ? OR COALESCE(entity_id,'') LIKE ? OR COALESCE(detail,'') LIKE ?
+      ORDER BY created_at DESC,id DESC LIMIT ?`).all(term, term, term, term, lim(url, 200)));
+  });
 
   // ----- coupons -----
   route('GET', '/api/v1/admin/coupons', A, () => ok(q('SELECT * FROM coupons ORDER BY code').all()));
   route('POST', '/api/v1/admin/coupons', A, ({ user, body }) => {
     const code = text(body.code, 30, 'কুপন কোড').toUpperCase(); if (!/^[A-Z0-9_-]+$/.test(code)) throw bad('কোডে শুধু ইংরেজি অক্ষর, সংখ্যা, - ও _');
+    if (q('SELECT 1 FROM coupons WHERE code=?').get(code)) throw new HttpError(409, 'এই কুপন কোডটি ইতিমধ্যে আছে');
     const type = body.type === 'FIXED' ? 'FIXED' : 'PERCENT', value = type === 'FIXED' ? money(body.value, 'ছাড়') : Number(body.value);
     if (type === 'PERCENT' && (!Number.isInteger(value) || value < 1 || value > 90)) throw bad('শতাংশ ১–৯০ হতে হবে');
-    q('INSERT INTO coupons VALUES(?,?,?,?,?,0,?,1)').run(code, type, value, Math.round(Number(body.min_order_bdt || 0) * 100), body.max_uses ? Number(body.max_uses) : null, body.expires_at ? String(body.expires_at) : null);
-    audit(user.id, 'COUPON_CREATE', 'coupon', code); return ok({ code }, 201);
+    let maxUses = null;
+    if (body.max_uses !== undefined && body.max_uses !== null && body.max_uses !== '') {
+      maxUses = Number(body.max_uses);
+      if (!Number.isSafeInteger(maxUses) || maxUses < 1) throw bad('সর্বোচ্চ ব্যবহারের সংখ্যা সঠিক নয়');
+    }
+    let expiresAt = null;
+    if (body.expires_at !== undefined && body.expires_at !== null && String(body.expires_at).trim() !== '') {
+      const parsed = Date.parse(String(body.expires_at).trim());
+      if (!Number.isFinite(parsed)) throw bad('মেয়াদোত্তীর্ণের তারিখ সঠিক নয়');
+      expiresAt = new Date(parsed).toISOString();
+    }
+    q('INSERT INTO coupons VALUES(?,?,?,?,?,0,?,1)').run(code, type, value, Math.round(Number(body.min_order_bdt || 0) * 100), maxUses, expiresAt);
+    audit(user.id, 'COUPON_CREATE', 'coupon', code, { type, value, max_uses: maxUses, expires_at: expiresAt }); return ok({ code }, 201);
   });
   route('PATCH', '/api/v1/admin/coupons/:code', A, ({ user, params, body }) => { if (!q('UPDATE coupons SET active=? WHERE code=?').run(body.active ? 1 : 0, params[0].toUpperCase()).changes) throw new HttpError(404, 'Coupon not found'); audit(user.id, 'COUPON_TOGGLE', 'coupon', params[0]); return ok({ code: params[0], active: !!body.active }); });
 
@@ -361,4 +418,70 @@ export default function register(route, ok) {
     });
     return ok(nextConfig);
   });
+
+  // ----- roles & admin access management -----
+  const RBAC_ROLES = [
+    {
+      role: 'ADMIN',
+      label_bn: 'প্ল্যাটফর্ম অ্যাডমিন',
+      label_en: 'Platform Admin',
+      permissions: ['customers.manage', 'sellers.approve_suspend', 'products.moderate_edit', 'orders.override_refund', 'payments.inspect', 'payouts.decide', 'inventory.approve', 'catalog.manage', 'reviews.moderate', 'settings.configure', 'roles.manage']
+    },
+    {
+      role: 'SELLER',
+      label_bn: 'ভেরিফায়েড বিক্রেতা',
+      label_en: 'Verified Seller',
+      permissions: ['shop.profile_edit', 'products.own_crud', 'inventory.own_adjust_request', 'orders.own_fulfill', 'courier.own_book', 'finance.own_ledger', 'payouts.own_request', 'reviews.own_view']
+    },
+    {
+      role: 'CUSTOMER',
+      label_bn: 'গ্রাহক',
+      label_en: 'Customer',
+      permissions: ['catalog.browse', 'cart.manage', 'wishlist.manage', 'checkout.place_order', 'payments.pay_own', 'orders.own_track_cancel', 'reviews.verified_post', 'addresses.manage']
+    }
+  ];
+  route('GET', '/api/v1/admin/roles', A, ({ user }) => {
+    const counts = q('SELECT role, COUNT(*) AS total, SUM(CASE WHEN status=\'ACTIVE\' THEN 1 ELSE 0 END) AS active, SUM(CASE WHEN status=\'SUSPENDED\' THEN 1 ELSE 0 END) AS suspended FROM users GROUP BY role').all();
+    const byRole = Object.fromEntries(counts.map(r => [r.role, { total: Number(r.total || 0), active: Number(r.active || 0), suspended: Number(r.suspended || 0) }]));
+    const admins = q("SELECT id,name,phone,email,status,created_at FROM users WHERE role='ADMIN' ORDER BY created_at ASC,id ASC").all()
+      .map(a => ({ id: a.id, name: a.name, phone: a.phone, email: a.email || null, status: a.status, created_at: a.created_at, is_self: a.id === user.id }));
+    return ok({
+      roles: RBAC_ROLES.map(r => ({ ...r, ...(byRole[r.role] || { total: 0, active: 0, suspended: 0 }) })),
+      admins
+    });
+  });
+  route('POST', '/api/v1/admin/admins', A, ({ user, body }) => {
+    const name = text(body.name, 100, 'অ্যাডমিনের নাম');
+    const phone = normPhone(body.phone);
+    const email = text(body.email, 160, 'ইমেইল', { required: false }).toLowerCase() || null;
+    if (!validPhone(phone) || (email && !validEmail(email))) throw bad('মোবাইল বা ইমেইল সঠিক নয়');
+    checkPassword(body.password);
+    if (q('SELECT 1 FROM users WHERE phone=?').get(phone) || (email && q('SELECT 1 FROM users WHERE lower(email)=?').get(email))) {
+      throw new HttpError(409, 'এই মোবাইল বা ইমেইল দিয়ে আগেই অ্যাকাউন্ট আছে');
+    }
+    const adminId = id(), ts = now();
+    tx(() => {
+      q("INSERT INTO users(id,phone,email,name,password,role,status,phone_verified,email_verified,created_at) VALUES(?,?,?,?,?,'ADMIN','ACTIVE',1,?,?)")
+        .run(adminId, phone, email, name, hashPassword(body.password), email ? 1 : 0, ts);
+      audit(user.id, 'ADMIN_CREATE', 'user', adminId, { phone, email });
+    });
+    return ok({ id: adminId, name, phone, email, role: 'ADMIN', status: 'ACTIVE', created_at: ts }, 201);
+  });
+  for (const [act, nextStatus] of [['suspend', 'SUSPENDED'], ['activate', 'ACTIVE']]) {
+    route('POST', '/api/v1/admin/admins/:id/' + act, A, ({ user, params }) => {
+      const target = q("SELECT id,status FROM users WHERE id=? AND role='ADMIN'").get(params[0]);
+      if (!target) throw new HttpError(404, 'Admin account not found');
+      if (nextStatus === 'SUSPENDED' && target.id === user.id) throw new HttpError(409, 'নিজের অ্যাডমিন অ্যাকাউন্ট সাসপেন্ড করা যাবে না');
+      tx(() => {
+        if (nextStatus === 'SUSPENDED') {
+          const otherActive = q("SELECT COUNT(*) AS n FROM users WHERE role='ADMIN' AND status='ACTIVE' AND id<>?").get(target.id).n;
+          if (otherActive < 1) throw new HttpError(409, 'অন্তত একজন সক্রিয় অ্যাডমিন থাকতে হবে');
+        }
+        q("UPDATE users SET status=? WHERE id=? AND role='ADMIN'").run(nextStatus, target.id);
+        if (nextStatus === 'SUSPENDED') q('DELETE FROM sessions WHERE user_id=?').run(target.id);
+        audit(user.id, 'ADMIN_' + nextStatus, 'user', target.id);
+      });
+      return ok({ id: target.id, status: nextStatus });
+    });
+  }
 }

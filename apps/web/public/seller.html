@@ -179,7 +179,8 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
           <label class="field">ডিসকাউন্ট দাম (৳, ঐচ্ছিক)<input name="discount_price_bdt" type="number" min="0.01" step="0.01"></label>
           <label class="field">স্টক<input name="stock" type="number" min="0" max="1000000" step="1" required></label>
           <label class="field">SKU (ঐচ্ছিক)<input name="sku" maxlength="40" placeholder="HT-001"></label>
-          <label class="field wide">পণ্যের ছবি (HTTPS image URL)<input name="image_url" type="url" placeholder="https://example.com/product.jpg"><small class="muted">সর্বোচ্চ ৬টি ছবি API সমর্থন করে; এই ফর্মে প্রথম ছবির URL যোগ করুন।</small></label>
+          <label class="field wide">পণ্যের প্রধান ছবি (HTTPS image URL)<input name="image_url" type="url" placeholder="https://example.com/product.jpg"></label>
+          <label class="field wide">অতিরিক্ত গ্যালারি ছবি (সর্বোচ্চ ৫টি HTTPS URL, প্রতি লাইনে বা কমা দিয়ে)<textarea name="extra_images" rows="2" placeholder="https://example.com/product-2.jpg&#10;https://example.com/product-3.jpg"></textarea><small class="muted">মোট সর্বোচ্চ ৬টি HTTPS ছবি যুক্ত করা যাবে।</small></label>
           <label class="field wide">ভ্যারিয়েন্ট (কমা দিয়ে আলাদা করুন, যেমন: Size M, Size L)<input name="variants_text" placeholder="Obsidian Black, Champagne Gold"></label>
           <label class="field wide">পণ্যের বিবরণ<textarea name="description" rows="3" maxlength="5000" placeholder="পণ্যের বৈশিষ্ট্য, সাইজ, উপাদান ইত্যাদি"></textarea></label>
           <button class="btn wide" type="submit">পণ্য জমা দিন</button>
@@ -204,7 +205,9 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
             <label class="field">ডিসকাউন্ট দাম (৳, ঐচ্ছিক)<input name="discount_price_bdt" type="number" min="0.01" step="0.01"></label>
             <label class="field">স্টক<input name="stock" type="number" min="0" max="1000000" step="1" required></label>
             <label class="field">SKU<input name="sku" maxlength="40"></label>
-            <label class="field wide">ছবির URL (HTTPS বা বর্তমান পাথ)<input name="image_url" type="text" maxlength="500" placeholder="https://example.com/product.jpg"></label>
+            <label class="field wide">প্রধান ছবির URL (HTTPS বা বর্তমান পাথ)<input name="image_url" type="text" maxlength="500" placeholder="https://example.com/product.jpg"></label>
+            <label class="field wide">অতিরিক্ত গ্যালারি ছবি (সর্বোচ্চ ৫টি HTTPS URL, প্রতি লাইনে বা কমা দিয়ে)<textarea name="extra_images" rows="2" placeholder="https://example.com/product-2.jpg"></textarea></label>
+            <div id="editGalleryPreview" class="wide" style="display:flex;gap:8px;flex-wrap:wrap"></div>
             <label class="field wide">ভ্যারিয়েন্ট (কমা দিয়ে আলাদা)<input name="variants_text" placeholder="Size M, Size L"></label>
             <label class="field wide">বিবরণ<textarea name="description" rows="2" maxlength="5000"></textarea></label>
             <div style="display:flex;gap:8px" class="wide">
@@ -458,9 +461,13 @@ $('#productRows').onclick=async e=>{
       f.elements.namedItem('discount_price_bdt').value=p.discount_price_bdt??'';
       f.elements.namedItem('stock').value=p.stock;
       f.elements.namedItem('sku').value=p.sku||'';
-      const origImg=(p.images&&p.images[0])||p.image||'';
+      const allImgs=Array.isArray(p.images)&&p.images.length?p.images:(p.image?[p.image]:[]);
+      const origImg=allImgs[0]||'';
       f.dataset.origImage=origImg;
+      f.dataset.origImages=JSON.stringify(allImgs);
       f.elements.namedItem('image_url').value=origImg;
+      f.elements.namedItem('extra_images').value=allImgs.slice(1).join('\n');
+      $('#editGalleryPreview').innerHTML=allImgs.map(u=>'<img src="'+esc(u)+'" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:4px;border:1px solid var(--line)">').join('');
       f.elements.namedItem('variants_text').value=Array.isArray(p.variants)?p.variants.map(v=>v.label).filter(Boolean).join(', '):'';
       f.elements.namedItem('description').value=p.description||'';
       $('#editProductBox').classList.remove('hidden');
@@ -477,7 +484,9 @@ $('#editProductForm').onsubmit=async e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
   const imgUrl=String(f.image_url||'').trim();
-  const origImg=String(e.target.dataset.origImage||'').trim();
+  const extraImgs=String(f.extra_images||'').split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+  const nextImgs=[...(imgUrl?[imgUrl]:[]),...extraImgs].slice(0,6);
+  const origImgsJson=String(e.target.dataset.origImages||'[]');
   const vars=String(f.variants_text||'').trim();
   const payload={
     name_bn:f.name_bn,
@@ -490,7 +499,7 @@ $('#editProductForm').onsubmit=async e=>{
     sku:f.sku||'',
     description:f.description||'',
     variants:vars?vars.split(',').map(s=>s.trim()).filter(Boolean).map(label=>({label})):[],
-    ...(imgUrl!==origImg?{images:imgUrl?[imgUrl]:[]}:{})
+    ...(JSON.stringify(nextImgs)!==origImgsJson?{images:nextImgs}:{})
   };
   try{
     const r=await call('/seller/products/'+encodeURIComponent(f.id),{method:'PUT',body:JSON.stringify(payload)});
@@ -681,6 +690,8 @@ $('#productForm').onsubmit=async e=>{
   try{
     const body=Object.fromEntries(new FormData(e.target));
     const imageUrl=String(body.image_url||'').trim();delete body.image_url;
+    const extraRaw=String(body.extra_images||'').trim();delete body.extra_images;
+    const extraUrls=extraRaw?extraRaw.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean):[];
     const varRaw=String(body.variants_text||'').trim();delete body.variants_text;
     const variants=varRaw?varRaw.split(',').map(s=>s.trim()).filter(Boolean).map(label=>({label})):[];
     const payload={
@@ -696,6 +707,7 @@ $('#productForm').onsubmit=async e=>{
       variants,
       images:imageUrl?[imageUrl]:[]
     };
+    if(extraUrls.length)payload.images=[...payload.images,...extraUrls].slice(0,6);
     const result=await call('/seller/products',{method:'POST',body:JSON.stringify(payload)});
     showMsg(b,result.data.message,'ok');e.target.reset();await loadProducts();
   }catch(err){showMsg(b,err.message,'err')}

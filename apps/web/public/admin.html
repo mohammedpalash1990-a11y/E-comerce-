@@ -124,7 +124,7 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
       <button type="button" class="tab" data-atab="inventory" data-i18n="tabInv">ইনভেন্টরি অনুমোদন</button>
       <button type="button" class="tab" data-atab="finance" data-i18n="tabFin">অর্থ, পেআউট ও রিফান্ড</button>
       <button type="button" class="tab" data-atab="catalog" data-i18n="tabCat">কুপন, ক্যাটাগরি ও অডিট</button>
-      <button type="button" class="tab" data-atab="settings" data-i18n="tabSet">ব্যানার, ডেলিভারি ও সেটিংস</button>
+      <button type="button" class="tab" data-atab="settings" data-i18n="tabSet">ব্যানার, সেটিংস ও রোল</button>
     </div>
 
     <div class="aview" id="aview-operations">
@@ -334,7 +334,57 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
       </section>
 
       <section class="panel">
-        <h2>সাম্প্রতিক আর্থিক লেনদেন (Transactions Ledger)</h2>
+        <div class="toolbar">
+          <div>
+            <h2>পেমেন্ট ম্যানেজমেন্ট (Payment Management)</h2>
+            <p class="muted" style="margin:0">সকল অর্ডারের COD ও অনলাইন গেটওয়ে পেমেন্ট অবস্থা ও লেনদেন রেফারেন্স।</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="payStatusFilter" style="width:auto">
+              <option value="">সব অবস্থা</option>
+              <option value="PAID">PAID</option>
+              <option value="PENDING">PENDING</option>
+              <option value="INITIATED">INITIATED</option>
+              <option value="FAILED">FAILED</option>
+              <option value="CANCELLED">CANCELLED</option>
+              <option value="REFUNDED">REFUNDED</option>
+            </select>
+            <select id="payMethodFilter" style="width:auto">
+              <option value="">সব মাধ্যম</option>
+              <option value="COD">COD</option>
+              <option value="BKASH">bKash</option>
+              <option value="NAGAD">Nagad</option>
+              <option value="ROCKET">Rocket</option>
+              <option value="SSLCOMMERZ">SSLCOMMERZ</option>
+              <option value="CARD">CARD</option>
+            </select>
+            <button type="button" id="refreshPaymentsBtn" class="soft">রিফ্রেশ</button>
+          </div>
+        </div>
+        <div id="paymentAdminMsg" class="notice hidden"></div>
+        <div class="tablewrap" style="margin-top:10px">
+          <table>
+            <thead><tr><th>সময়</th><th>অর্ডার / গ্রাহক</th><th>মাধ্যম</th><th>পরিমাণ</th><th>অবস্থা</th><th>গেটওয়ে রেফ</th></tr></thead>
+            <tbody id="adminPaymentRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="toolbar">
+          <h2>সাম্প্রতিক আর্থিক লেনদেন (Transactions Ledger)</h2>
+          <div style="display:flex;gap:8px;align-items:center">
+            <select id="txKindFilter" style="width:auto">
+              <option value="">সব ধরন</option>
+              <option value="COMMISSION">COMMISSION</option>
+              <option value="SELLER_EARNING">SELLER_EARNING</option>
+              <option value="SELLER_REVERSAL">SELLER_REVERSAL</option>
+              <option value="PAYOUT">PAYOUT</option>
+              <option value="REFUND">REFUND</option>
+            </select>
+            <button type="button" id="refreshTxBtn" class="soft">রিফ্রেশ</button>
+          </div>
+        </div>
         <div class="tablewrap">
           <table>
             <thead><tr><th>সময়</th><th>ধরন</th><th>অর্ডার / রেফ</th><th>পরিমাণ</th></tr></thead>
@@ -354,13 +404,15 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
           </label>
           <label class="field">মান (% বা টাকা)<input name="value" type="number" min="1" required></label>
           <label class="field">ন্যূনতম অর্ডার (৳)<input name="min_order_bdt" type="number" min="0" value="0"></label>
+          <label class="field">সর্বোচ্চ ব্যবহার (ঐচ্ছিক)<input name="max_uses" type="number" min="1" step="1" placeholder="অসীম"></label>
+          <label class="field">মেয়াদোত্তীর্ণের তারিখ (ঐচ্ছিক)<input name="expires_at" type="date"></label>
           <button class="btn wide">নতুন কুপন তৈরি করুন</button>
         </form>
         <div id="couponAdminMsg" class="notice hidden"></div>
         <div class="tablewrap">
           <table>
-            <thead><tr><th>কোড</th><th>ধরন</th><th>মান</th><th>ব্যবহার</th><th>অবস্থা</th><th>টগল</th></tr></thead>
-            <tbody id="couponRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
+            <thead><tr><th>কোড</th><th>ধরন</th><th>মান</th><th>ব্যবহার</th><th>মেয়াদ</th><th>অবস্থা</th><th>টগল</th></tr></thead>
+            <tbody id="couponRows"><tr><td colspan="7">লোড হচ্ছে...</td></tr></tbody>
           </table>
         </div>
       </section>
@@ -393,6 +445,17 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
             </div>
           </form>
         </div>
+        <div id="editBrandBox" class="notice hidden">
+          <b>ব্র্যান্ড সম্পাদনা (<span id="editBrandSlugLbl"></span>)</b>
+          <form id="editBrandForm" class="formgrid" style="margin-top:8px">
+            <input type="hidden" name="slug">
+            <label class="field wide">ব্র্যান্ডের নাম<input name="name" maxlength="80" required></label>
+            <div style="display:flex;gap:8px" class="wide">
+              <button type="submit" class="btn">পরিবর্তন সংরক্ষণ</button>
+              <button type="button" id="cancelEditBrandBtn" class="soft">বাতিল</button>
+            </div>
+          </form>
+        </div>
         <div class="formgrid" style="margin-top:14px">
           <div>
             <h3>বিদ্যমান ক্যাটাগরি</h3>
@@ -400,7 +463,7 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
           </div>
           <div>
             <h3>বিদ্যমান ব্র্যান্ড</h3>
-            <div class="tablewrap"><table style="min-width:300px"><thead><tr><th>নাম</th><th>Slug</th><th></th></tr></thead><tbody id="adminBrandRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody></table></div>
+            <div class="tablewrap"><table style="min-width:300px"><thead><tr><th>নাম</th><th>Slug</th><th>অ্যাকশন</th></tr></thead><tbody id="adminBrandRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody></table></div>
           </div>
         </div>
       </section>
@@ -426,7 +489,13 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
       </section>
 
       <section class="panel">
-        <h2>সাম্প্রতিক অডিট লগ</h2>
+        <div class="toolbar">
+          <h2>সাম্প্রতিক অডিট লগ</h2>
+          <div style="display:flex;gap:8px">
+            <input id="auditSearchInput" placeholder="অ্যাকশন, এনটিটি বা আইডি খুঁজুন…" style="width:220px">
+            <button type="button" id="refreshAuditBtn" class="soft">রিফ্রেশ</button>
+          </div>
+        </div>
         <div class="tablewrap">
           <table>
             <thead><tr><th>সময়</th><th>অ্যাকশন</th><th>এনটিটি</th><th>বিস্তারিত</th></tr></thead>
@@ -460,6 +529,39 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
           <label class="field">ফ্রি ডেলিভারি সীমা (৳, ০ = বন্ধ)<input name="free_shipping_over_bdt" type="number" min="0" max="500000" required></label>
           <label class="field">ডিফল্ট প্ল্যাটফর্ম কমিশন (%)<input name="default_commission_pct" type="number" min="0" max="50" step="0.5" required></label>
           <button type="submit" class="btn wide">সেটিংস সংরক্ষণ করুন</button>
+        </form>
+      </section>
+
+      <section class="panel" id="rolesPanel">
+        <div class="toolbar">
+          <div>
+            <h2>রোল ও পারমিশন ম্যানেজমেন্ট (Roles &amp; Admin Access)</h2>
+            <p class="muted" style="margin:0">প্ল্যাটফর্মের RBAC রোল নীতিমালা ও অ্যাডমিন অ্যাকাউন্ট নিয়ন্ত্রণ করুন।</p>
+          </div>
+          <button type="button" id="refreshRolesBtn" class="soft">রিফ্রেশ</button>
+        </div>
+        <div id="rolesMsg" class="notice hidden"></div>
+        <h3 style="margin-top:14px">RBAC রোল ও পারমিশন ম্যাট্রিক্স</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>রোল</th><th>ব্যবহারকারী (সক্রিয় / স্থগিত)</th><th>অনুমোদিত পারমিশন</th></tr></thead>
+            <tbody id="adminRoleMatrixRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:18px">অ্যাডমিন অ্যাকাউন্টসমূহ</h3>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>নাম</th><th>মোবাইল</th><th>ইমেইল</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+            <tbody id="adminStaffRows"><tr><td colspan="5">লোড হচ্ছে…</td></tr></tbody>
+          </table>
+        </div>
+        <h3 style="margin-top:18px">নতুন অ্যাডমিন অ্যাকাউন্ট তৈরি করুন</h3>
+        <form id="createAdminForm" class="formgrid">
+          <label class="field">নাম<input name="name" maxlength="100" required placeholder="অ্যাডমিনের পূর্ণ নাম"></label>
+          <label class="field">মোবাইল নম্বর<input name="phone" inputmode="numeric" required placeholder="01XXXXXXXXX"></label>
+          <label class="field">ইমেইল (ঐচ্ছিক)<input name="email" type="email" maxlength="160" placeholder="admin@haat.bd"></label>
+          <label class="field">পাসওয়ার্ড<input name="password" type="password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর (অক্ষর + সংখ্যা)"></label>
+          <button type="submit" class="btn wide">নতুন অ্যাডমিন যুক্ত করুন</button>
         </form>
       </section>
     </div>
@@ -889,6 +991,20 @@ function csvCell(v){
   const safe=/^[=+\-@\t\r]/.test(s)?"'"+s:s;
   return '"'+safe.replace(/"/g,'""')+'"';
 }
+async function loadPaymentsAdmin(){
+  const st=$('#payStatusFilter')?.value||'',m=$('#payMethodFilter')?.value||'';
+  const params=new URLSearchParams();
+  if(st)params.set('status',st);
+  if(m)params.set('method',m);
+  const qs=params.toString();
+  const r=await call('/admin/payments'+(qs?'?'+qs:''));
+  $('#adminPaymentRows').innerHTML=(r.data||[]).map(p=>'<tr><td class="num">'+esc((p.created_at||'').slice(0,16).replace('T',' '))+'</td><td><b class="num">'+esc(p.orderNumber)+'</b><br><small class="muted">'+esc(p.customer_name||'')+' · '+esc(p.customer_phone||'')+'</small></td><td><span class="status">'+esc(p.method)+'</span></td><td class="num">'+money(p.amount_bdt)+'</td><td><span class="status">'+esc(p.status)+'</span></td><td><small class="muted num">'+esc(p.gateway_txn_id||'—')+'</small></td></tr>').join('')||'<tr><td colspan="6">কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।</td></tr>';
+}
+async function loadTransactionsAdmin(){
+  const kind=$('#txKindFilter')?.value||'';
+  const r=await call('/admin/finance/transactions?limit=50'+(kind?'&kind='+encodeURIComponent(kind):''));
+  $('#adminTxRows').innerHTML=(r.data||[]).map(t=>'<tr><td class="num">'+esc((t.created_at||'').slice(0,16).replace('T',' '))+'</td><td><span class="status">'+esc(t.kind)+'</span></td><td><small class="muted">'+esc(t.ref||t.order_id||'—')+'</small></td><td class="num">'+money(t.amount_bdt)+'</td></tr>').join('')||'<tr><td colspan="4">কোনো লেনদেন নেই।</td></tr>';
+}
 async function loadFinanceAdmin(){
   const today=new Date(Date.now()+6*3600000).toISOString().slice(0,10);
   const thirtyAgo=new Date(Date.now()+6*3600000-29*86400000).toISOString().slice(0,10);
@@ -897,13 +1013,12 @@ async function loadFinanceAdmin(){
   const from=$('#repFrom').value,to=$('#repTo').value,sellerId=$('#repSeller')?.value||'';
   const qs=(from||to)?('?'+[from?'from='+encodeURIComponent(from):'',to?'to='+encodeURIComponent(to):''].filter(Boolean).join('&')):'';
   const perQs='?from='+encodeURIComponent(from)+'&to='+encodeURIComponent(to)+(sellerId?'&seller_id='+encodeURIComponent(sellerId):'');
-  const [sum,rep,per,pay,ref,txs,sellersRes]=await Promise.all([
+  const [sum,rep,per,pay,ref,sellersRes]=await Promise.all([
     call('/admin/finance/summary'),
     call('/admin/finance/report'+qs),
     call('/admin/reports/summary'+perQs).catch(()=>({data:null})),
     call('/admin/payouts'),
     call('/admin/refunds'),
-    call('/admin/finance/transactions?limit=50'),
     call('/admin/sellers').catch(()=>({data:[]}))
   ]);
   if($('#repSeller')&&Array.isArray(sellersRes?.data)){
@@ -925,8 +1040,16 @@ async function loadFinanceAdmin(){
   $('#financeReportRows').innerHTML=lastReportRows.map(r=>'<tr><td class="num">'+esc(r.day)+'</td><td class="num">'+r.orders+'</td><td class="num">'+money(r.gross_bdt)+'</td></tr>').join('')||'<tr><td colspan="3">এই সময়ে কোনো অর্ডার নেই।</td></tr>';
   $('#adminPayoutRows').innerHTML=(pay.data||[]).map(p=>'<tr><td>'+esc(p.shop||'—')+'</td><td>'+esc(p.method)+' · '+esc(p.account)+'</td><td class="num">'+money(p.amount_bdt)+'</td><td><span class="status">'+esc(p.status)+'</span></td><td>'+(p.status==='REQUESTED'?'<button type="button" class="approve" data-pay-act="approve" data-pid="'+esc(p.id)+'">অনুমোদন</button> <button type="button" class="reject" data-pay-act="reject" data-pid="'+esc(p.id)+'">বাতিল</button>':'—')+'</td></tr>').join('')||'<tr><td colspan="5">কোনো পেআউট অনুরোধ নেই।</td></tr>';
   $('#adminRefundRows').innerHTML=(ref.data||[]).map(r=>'<tr><td class="num">'+esc(r.orderNumber)+'</td><td class="num">'+money(r.amount_bdt)+'</td><td>'+esc(r.reason)+'</td><td><span class="status">'+esc(r.status)+'</span></td><td>'+(r.status==='REQUESTED'?'<button type="button" class="approve" data-ref-act="approve" data-rid="'+esc(r.id)+'">অনুমোদন</button> <button type="button" class="reject" data-ref-act="reject" data-rid="'+esc(r.id)+'">প্রত্যাখ্যান</button>':'—')+'</td></tr>').join('')||'<tr><td colspan="5">কোনো রিফান্ড অনুরোধ নেই।</td></tr>';
-  $('#adminTxRows').innerHTML=(txs.data||[]).map(t=>'<tr><td class="num">'+esc((t.created_at||'').slice(0,16).replace('T',' '))+'</td><td><span class="status">'+esc(t.kind)+'</span></td><td><small class="muted">'+esc(t.ref||t.order_id||'—')+'</small></td><td class="num">'+money(t.amount_bdt)+'</td></tr>').join('')||'<tr><td colspan="4">কোনো লেনদেন নেই।</td></tr>';
+  await Promise.all([
+    loadPaymentsAdmin().catch(e=>showNotice($('#paymentAdminMsg'),e.message,'err')),
+    loadTransactionsAdmin()
+  ]);
 }
+$('#payStatusFilter').onchange=()=>loadPaymentsAdmin().catch(e=>showNotice($('#paymentAdminMsg'),e.message,'err'));
+$('#payMethodFilter').onchange=()=>loadPaymentsAdmin().catch(e=>showNotice($('#paymentAdminMsg'),e.message,'err'));
+$('#refreshPaymentsBtn').onclick=()=>loadPaymentsAdmin().catch(e=>showNotice($('#paymentAdminMsg'),e.message,'err'));
+$('#txKindFilter').onchange=()=>loadTransactionsAdmin().catch(notify);
+$('#refreshTxBtn').onclick=()=>loadTransactionsAdmin().catch(notify);
 $('#repSeller').onchange=()=>loadFinanceAdmin().catch(notify);
 $('#loadFinanceBtn').onclick=()=>loadFinanceAdmin().catch(notify);
 $('#exportCsvBtn').onclick=()=>{
@@ -953,18 +1076,27 @@ $('#adminRefundRows').onclick=async e=>{
 async function loadAdminReviews(){
   const qTerm=($('#reviewSearchInput')?.value||'').trim();
   const r=await call('/admin/reviews'+(qTerm?'?q='+encodeURIComponent(qTerm):''));
-  $('#adminReviewRows').innerHTML=(r.data||[]).map(rv=>'<tr><td><b>'+esc(rv.product_name_bn||'—')+'</b><br><small class="muted">'+esc(rv.shop_name||'')+'</small></td><td>'+esc(rv.customer_name||'—')+'</td><td class="num">'+'★'.repeat(Math.max(1,Math.min(5,Number(rv.rating||5))))+' ('+Number(rv.rating||0)+')</td><td>'+esc(rv.comment||'—')+'</td><td class="num">'+esc((rv.created_at||'').slice(0,10))+'</td><td><button type="button" class="reject" data-del-rev="'+esc(rv.id)+'" aria-label="রিভিউ মুছুন — '+esc(rv.customer_name||rv.id)+'" style="padding:4px 8px;font-size:12px">মুছুন</button></td></tr>').join('')||'<tr><td colspan="6">কোনো রিভিউ পাওয়া যায়নি।</td></tr>';
+  $('#adminReviewRows').innerHTML=(r.data||[]).map(rv=>'<tr><td class="num">'+esc((rv.created_at||'').slice(0,10))+'</td><td><b>'+esc(rv.product_name_bn||'—')+'</b><br><small class="muted">'+esc(rv.product_name_en||'')+'</small></td><td>'+esc(rv.customer_name||'—')+'<br><small class="muted num">'+esc(rv.customer_phone||'')+'</small></td><td class="num">'+'★'.repeat(Math.max(1,Math.min(5,Number(rv.rating||5))))+' ('+Number(rv.rating||0)+')</td><td>'+esc(rv.comment||'—')+'</td><td><button type="button" class="reject" data-del-rev="'+esc(rv.id)+'" aria-label="রিভিউ মুছুন — '+esc(rv.customer_name||rv.id)+'" style="padding:4px 8px;font-size:12px">মুছুন</button></td></tr>').join('')||'<tr><td colspan="6">কোনো রিভিউ পাওয়া যায়নি।</td></tr>';
+}
+async function loadAuditLogs(){
+  const qTerm=($('#auditSearchInput')?.value||'').trim();
+  const logs=await call('/admin/audit-logs?limit=60'+(qTerm?'&q='+encodeURIComponent(qTerm):''));
+  $('#auditRows').innerHTML=(logs.data||[]).map(l=>'<tr><td class="num">'+esc((l.created_at||'').slice(0,16).replace('T',' '))+'</td><td><b>'+esc(l.action)+'</b></td><td>'+esc(l.entity)+'</td><td><small class="muted">'+esc(l.detail||'')+'</small></td></tr>').join('')||'<tr><td colspan="4">কোনো লগ নেই।</td></tr>';
 }
 async function loadCatalogAdmin(){
-  const [cpn,logs,cats,brands]=await Promise.all([call('/admin/coupons'),call('/admin/audit-logs?limit=40'),call('/categories'),call('/brands')]);
-  $('#couponRows').innerHTML=(cpn.data||[]).map(c=>'<tr><td><b>'+esc(c.code)+'</b></td><td>'+esc(c.type)+'</td><td class="num">'+(c.type==='FIXED'?money(c.value/100):c.value+'%')+'</td><td class="num">'+c.used_count+(c.max_uses?' / '+c.max_uses:'')+'</td><td><span class="status">'+(c.active?'ACTIVE':'INACTIVE')+'</span></td><td><button type="button" class="soft" data-cpn-code="'+esc(c.code)+'" data-cpn-next="'+(c.active?0:1)+'">'+(c.active?'বন্ধ করুন':'চালু করুন')+'</button></td></tr>').join('')||'<tr><td colspan="6">কোনো কুপন নেই।</td></tr>';
-  $('#auditRows').innerHTML=(logs.data||[]).map(l=>'<tr><td class="num">'+esc((l.created_at||'').slice(0,16).replace('T',' '))+'</td><td><b>'+esc(l.action)+'</b></td><td>'+esc(l.entity)+'</td><td><small class="muted">'+esc(l.detail||'')+'</small></td></tr>').join('')||'<tr><td colspan="4">কোনো লগ নেই।</td></tr>';
+  const [cpn,cats,brands]=await Promise.all([call('/admin/coupons'),call('/categories'),call('/brands')]);
+  $('#couponRows').innerHTML=(cpn.data||[]).map(c=>'<tr><td><b>'+esc(c.code)+'</b></td><td>'+esc(c.type)+'</td><td class="num">'+(c.type==='FIXED'?money(c.value/100):c.value+'%')+'</td><td class="num">'+c.used_count+(c.max_uses?' / '+c.max_uses:'')+'</td><td class="num">'+(c.expires_at?esc(String(c.expires_at).slice(0,10)):'অসীম')+'</td><td><span class="status">'+(c.active?'ACTIVE':'INACTIVE')+'</span></td><td><button type="button" class="soft" data-cpn-code="'+esc(c.code)+'" data-cpn-next="'+(c.active?0:1)+'">'+(c.active?'বন্ধ করুন':'চালু করুন')+'</button></td></tr>').join('')||'<tr><td colspan="7">কোনো কুপন নেই।</td></tr>';
   $('#adminCatRows').innerHTML=(cats.data||[]).map(c=>'<tr><td>'+esc(c.name_bn)+' ('+esc(c.name_en||'')+')</td><td>'+esc(c.slug)+'</td><td><div style="display:flex;gap:6px"><button type="button" class="soft" data-edit-cat="'+esc(c.slug)+'" data-cat-bn="'+esc(c.name_bn)+'" data-cat-en="'+esc(c.name_en||'')+'" style="padding:4px 8px;font-size:12px">সম্পাদনা</button><button type="button" class="reject" data-del-cat="'+esc(c.slug)+'" style="padding:4px 8px;font-size:12px">মুছুন</button></div></td></tr>').join('')||'<tr><td colspan="3">নেই</td></tr>';
-  $('#adminBrandRows').innerHTML=(brands.data||[]).map(b=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.slug)+'</td><td><button type="button" class="reject" data-del-brand="'+esc(b.slug)+'" style="padding:4px 8px;font-size:12px">মুছুন</button></td></tr>').join('')||'<tr><td colspan="3">নেই</td></tr>';
-  await loadAdminReviews().catch(e=>showNotice($('#reviewModMsg'),e.message,'err'));
+  $('#adminBrandRows').innerHTML=(brands.data||[]).map(b=>'<tr><td>'+esc(b.name)+'</td><td>'+esc(b.slug)+'</td><td><div style="display:flex;gap:6px"><button type="button" class="soft" data-edit-brand="'+esc(b.slug)+'" data-brand-name="'+esc(b.name)+'" style="padding:4px 8px;font-size:12px">সম্পাদনা</button><button type="button" class="reject" data-del-brand="'+esc(b.slug)+'" style="padding:4px 8px;font-size:12px">মুছুন</button></div></td></tr>').join('')||'<tr><td colspan="3">নেই</td></tr>';
+  await Promise.all([
+    loadAdminReviews().catch(e=>showNotice($('#reviewModMsg'),e.message,'err')),
+    loadAuditLogs().catch(()=>{})
+  ]);
 }
 $('#refreshReviewsBtn').onclick=()=>loadAdminReviews().catch(e=>showNotice($('#reviewModMsg'),e.message,'err'));
 $('#reviewSearchInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();loadAdminReviews().catch(err=>showNotice($('#reviewModMsg'),err.message,'err'))}};
+$('#refreshAuditBtn').onclick=()=>loadAuditLogs().catch(notify);
+$('#auditSearchInput').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();loadAuditLogs().catch(notify)}};
 $('#adminReviewRows').onclick=async e=>{
   const b=e.target.closest('[data-del-rev]');if(!b)return;
   b.disabled=true;
@@ -1000,14 +1132,37 @@ $('#editCategoryForm').onsubmit=async e=>{
   }catch(err){showNotice($('#catBrandMsg'),err.message,'err')}
 };
 $('#adminBrandRows').onclick=async e=>{
+  const ed=e.target.closest('[data-edit-brand]');
+  if(ed){
+    const f=$('#editBrandForm');
+    f.elements.namedItem('slug').value=ed.dataset.editBrand;
+    f.elements.namedItem('name').value=ed.dataset.brandName||'';
+    $('#editBrandSlugLbl').textContent=ed.dataset.editBrand;
+    $('#editBrandBox').classList.remove('hidden');
+    return;
+  }
   const b=e.target.closest('[data-del-brand]');if(!b)return;
   try{await call('/admin/brands/'+encodeURIComponent(b.dataset.delBrand),{method:'DELETE'});showNotice($('#catBrandMsg'),'ব্র্যান্ড মুছে ফেলা হয়েছে।','ok');await loadCatalogAdmin()}catch(err){showNotice($('#catBrandMsg'),err.message,'err')}
+};
+$('#cancelEditBrandBtn').onclick=()=>$('#editBrandBox').classList.add('hidden');
+$('#editBrandForm').onsubmit=async e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  try{
+    await call('/admin/brands/'+encodeURIComponent(f.slug),{method:'PUT',body:JSON.stringify({name:f.name})});
+    $('#editBrandBox').classList.add('hidden');
+    showNotice($('#catBrandMsg'),'ব্র্যান্ড আপডেট হয়েছে ✓','ok');
+    await loadCatalogAdmin();
+  }catch(err){showNotice($('#catBrandMsg'),err.message,'err')}
 };
 $('#couponForm').onsubmit=async e=>{
   e.preventDefault();
   const f=Object.fromEntries(new FormData(e.target));
   try{
-    await call('/admin/coupons',{method:'POST',body:JSON.stringify({code:f.code,type:f.type,value:Number(f.value),min_order_bdt:Number(f.min_order_bdt||0)})});
+    const body={code:f.code,type:f.type,value:Number(f.value),min_order_bdt:Number(f.min_order_bdt||0)};
+    if(f.max_uses)body.max_uses=Number(f.max_uses);
+    if(f.expires_at)body.expires_at=f.expires_at+'T23:59:59.000Z';
+    await call('/admin/coupons',{method:'POST',body:JSON.stringify(body)});
     showNotice($('#couponAdminMsg'),'কুপন তৈরি হয়েছে ✓','ok');e.target.reset();await loadCatalogAdmin();
   }catch(err){showNotice($('#couponAdminMsg'),err.message,'err')}
 };
@@ -1033,6 +1188,33 @@ $('#brandForm').onsubmit=async e=>{
   }catch(err){showNotice($('#catBrandMsg'),err.message,'err')}
 };
 
+async function loadRolesAdmin(){
+  const r=await call('/admin/roles');
+  const d=r.data||{roles:[],admins:[]};
+  $('#adminRoleMatrixRows').innerHTML=(d.roles||[]).map(role=>'<tr><td><b>'+esc(role.role)+'</b><br><small class="muted">'+esc(role.label_bn)+' · '+esc(role.label_en)+'</small></td><td class="num"><b>'+Number(role.total||0)+'</b><br><small class="muted">সক্রিয়: '+Number(role.active||0)+' · স্থগিত: '+Number(role.suspended||0)+'</small></td><td><small style="line-height:1.7">'+(role.permissions||[]).map(p=>'<span class="status" style="margin:2px 4px 2px 0;text-transform:none">'+esc(p)+'</span>').join('')+'</small></td></tr>').join('')||'<tr><td colspan="3">কোনো রোল ডেটা নেই।</td></tr>';
+  $('#adminStaffRows').innerHTML=(d.admins||[]).map(a=>'<tr><td><b>'+esc(a.name)+'</b>'+(a.is_self?' <span class="status">আপনি</span>':'')+'</td><td class="num">'+esc(a.phone)+'</td><td>'+esc(a.email||'—')+'</td><td><span class="status">'+esc(a.status)+'</span></td><td>'+(a.is_self?'<small class="muted">বর্তমান সেশন</small>':(a.status==='SUSPENDED'?'<button type="button" class="approve" data-admin-act="activate" data-aid="'+esc(a.id)+'">সক্রিয়</button>':'<button type="button" class="reject" data-admin-act="suspend" data-aid="'+esc(a.id)+'">স্থগিত</button>'))+'</td></tr>').join('')||'<tr><td colspan="5">কোনো অ্যাডমিন অ্যাকাউন্ট নেই।</td></tr>';
+}
+$('#refreshRolesBtn').onclick=()=>loadRolesAdmin().catch(e=>showNotice($('#rolesMsg'),e.message,'err'));
+$('#adminStaffRows').onclick=async e=>{
+  const b=e.target.closest('[data-admin-act]');if(!b)return;
+  b.disabled=true;
+  try{
+    await call('/admin/admins/'+encodeURIComponent(b.dataset.aid)+'/'+b.dataset.adminAct,{method:'POST'});
+    showNotice($('#rolesMsg'),'অ্যাডমিন অ্যাকাউন্টের অবস্থা আপডেট হয়েছে ✓','ok');
+    await loadRolesAdmin();
+  }catch(err){showNotice($('#rolesMsg'),err.message,'err');b.disabled=false}
+};
+$('#createAdminForm').onsubmit=async e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(e.target));
+  try{
+    await call('/admin/admins',{method:'POST',body:JSON.stringify({name:f.name,phone:f.phone,email:f.email||'',password:f.password})});
+    showNotice($('#rolesMsg'),'নতুন অ্যাডমিন অ্যাকাউন্ট তৈরি হয়েছে ✓','ok');
+    e.target.reset();
+    await loadRolesAdmin();
+  }catch(err){showNotice($('#rolesMsg'),err.message,'err')}
+};
+
 async function loadSettingsAdmin(){
   const r=await call('/admin/storefront/config');
   const c=r.data||{};
@@ -1041,6 +1223,7 @@ async function loadSettingsAdmin(){
     if(f.elements.namedItem(k))f.elements.namedItem(k).value=c[k]??'';
   }
   f.elements.namedItem('default_commission_pct').value=Number(c.default_commission_bps||800)/100;
+  await loadRolesAdmin().catch(e=>showNotice($('#rolesMsg'),e.message,'err'));
 }
 $('#refreshSettingsBtn').onclick=()=>loadSettingsAdmin().catch(e=>showNotice($('#settingsMsg'),e.message,'err'));
 $('#storefrontSettingsForm').onsubmit=async e=>{
@@ -1071,8 +1254,8 @@ $('#storefrontSettingsForm').onsubmit=async e=>{
 
 let lang=localStorage.getItem('haat_lang')||'bn';
 const ADMIN_I18N={
-  bn:{loginTitle:'অ্যাডমিন লগইন',loginSub:'মার্কেটপ্লেস অপারেশন, যাচাই ও অর্থনীতি পরিচালনা করুন।',lblPhone:'মোবাইল নম্বর',lblPass:'পাসওয়ার্ড',btnLogin:'লগইন করুন',consoleTitle:'Admin Operations Console',consoleSub:'বিক্রেতা, পণ্য, অর্ডার, ইনভেন্টরি, পেআউট ও আর্থিক রিপোর্ট নিয়ন্ত্রণ।',btnRefresh:'রিফ্রেশ',btnLogout:'লগআউট',kpiRev:'নিশ্চিত আয় (PAID)',kpiOrd:'মোট অর্ডার',kpiCust:'কাস্টমার',kpiSell:'বিক্রেতা',kpiPendSell:'অপেক্ষমাণ বিক্রেতা',kpiPendProd:'অপেক্ষমাণ পণ্য',kpiProd:'মোট পণ্য',kpiPayout:'পেআউট অপেক্ষমাণ',tabOps:'সেলার, পণ্য ও অর্ডার',tabCust:'কাস্টমার',tabInv:'ইনভেন্টরি অনুমোদন',tabFin:'অর্থ, পেআউট ও রিফান্ড',tabCat:'কুপন, ক্যাটাগরি ও অডিট',tabSet:'ব্যানার, ডেলিভারি ও সেটিংস',secFin:'আর্থিক সারসংক্ষেপ ও রিপোর্ট'},
-  en:{loginTitle:'Admin Sign In',loginSub:'Manage marketplace operations, approvals, fulfillment, and finance.',lblPhone:'Mobile Number',lblPass:'Password',btnLogin:'Sign In',consoleTitle:'Admin Operations Console',consoleSub:'Control sellers, catalog moderation, orders, inventory, payouts, and financial reports.',btnRefresh:'Refresh',btnLogout:'Logout',kpiRev:'Confirmed Revenue (PAID)',kpiOrd:'Total Orders',kpiCust:'Customers',kpiSell:'Sellers',kpiPendSell:'Pending Sellers',kpiPendProd:'Pending Products',kpiProd:'Total Products',kpiPayout:'Pending Payouts',tabOps:'Sellers, Products & Orders',tabCust:'Customers',tabInv:'Inventory Approvals',tabFin:'Finance, Payouts & Refunds',tabCat:'Coupons, Catalog & Audit',tabSet:'Banners, Delivery & Settings',secFin:'Financial Summary & Period Reports'}
+  bn:{loginTitle:'অ্যাডমিন লগইন',loginSub:'মার্কেটপ্লেস অপারেশন, যাচাই ও অর্থনীতি পরিচালনা করুন।',lblPhone:'মোবাইল নম্বর',lblPass:'পাসওয়ার্ড',btnLogin:'লগইন করুন',consoleTitle:'Admin Operations Console',consoleSub:'বিক্রেতা, পণ্য, অর্ডার, ইনভেন্টরি, পেআউট ও আর্থিক রিপোর্ট নিয়ন্ত্রণ।',btnRefresh:'রিফ্রেশ',btnLogout:'লগআউট',kpiRev:'নিশ্চিত আয় (PAID)',kpiOrd:'মোট অর্ডার',kpiCust:'কাস্টমার',kpiSell:'বিক্রেতা',kpiPendSell:'অপেক্ষমাণ বিক্রেতা',kpiPendProd:'অপেক্ষমাণ পণ্য',kpiProd:'মোট পণ্য',kpiPayout:'পেআউট অপেক্ষমাণ',tabOps:'সেলার, পণ্য ও অর্ডার',tabCust:'কাস্টমার',tabInv:'ইনভেন্টরি অনুমোদন',tabFin:'অর্থ, পেআউট ও রিফান্ড',tabCat:'কুপন, ক্যাটাগরি ও অডিট',tabSet:'ব্যানার, সেটিংস ও রোল',secFin:'আর্থিক সারসংক্ষেপ ও রিপোর্ট'},
+  en:{loginTitle:'Admin Sign In',loginSub:'Manage marketplace operations, approvals, fulfillment, and finance.',lblPhone:'Mobile Number',lblPass:'Password',btnLogin:'Sign In',consoleTitle:'Admin Operations Console',consoleSub:'Control sellers, catalog moderation, orders, inventory, payouts, and financial reports.',btnRefresh:'Refresh',btnLogout:'Logout',kpiRev:'Confirmed Revenue (PAID)',kpiOrd:'Total Orders',kpiCust:'Customers',kpiSell:'Sellers',kpiPendSell:'Pending Sellers',kpiPendProd:'Pending Products',kpiProd:'Total Products',kpiPayout:'Pending Payouts',tabOps:'Sellers, Products & Orders',tabCust:'Customers',tabInv:'Inventory Approvals',tabFin:'Finance, Payouts & Refunds',tabCat:'Coupons, Catalog & Audit',tabSet:'Banners, Settings & Roles',secFin:'Financial Summary & Period Reports'}
 };
 function applyAdminLang(){
   const d=ADMIN_I18N[lang]||ADMIN_I18N.bn;

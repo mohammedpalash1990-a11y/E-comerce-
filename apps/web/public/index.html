@@ -355,6 +355,7 @@ a{color:inherit;text-decoration:none}
   <div class="cats" id="discoveryTabs" style="padding-bottom:4px">
     <button type="button" class="chip active" data-disc="all" data-i18n="discAll">সব কালেকশন</button>
     <button type="button" class="chip" data-disc="deals" data-i18n="discDeals">মূল্যছাড় (Offers)</button>
+    <button type="button" class="chip" data-disc="best_sellers" data-i18n="discBest">সেরা বিক্রিত</button>
     <button type="button" class="chip" data-disc="top_rated" data-i18n="discTop">টপ রেটেড</button>
     <button type="button" class="chip" data-disc="in_stock" data-i18n="discStock">স্টকে আছে</button>
   </div>
@@ -387,6 +388,14 @@ a{color:inherit;text-decoration:none}
   <div class="grid" id="grid"></div>
   <div id="loadMoreWrap" class="hidden" style="text-align:center;margin:20px 0">
     <button type="button" class="viewbtn" id="loadMoreBtn" style="padding:10px 24px">আরও পণ্য দেখুন</button>
+  </div>
+
+  <div id="recommendedSection" class="hidden">
+    <div class="sectionhead">
+      <div><div class="eyebrow">PERSONALIZED PICKS</div><h2 data-i18n="recHead">আপনার জন্য বাছাইকৃত</h2></div>
+      <span class="muted" id="recommendedSub" data-i18n="recSub">আপনার আগ্রহ ও সর্বোচ্চ রেটিং অনুযায়ী নির্বাচিত</span>
+    </div>
+    <div class="grid" id="recommendedStrip"></div>
   </div>
 
   <div id="storesSection" class="hidden">
@@ -619,8 +628,8 @@ let selectedDeliveryArea=localStorage.getItem('haat_delivery_area')||'Dhaka';
 const $=s=>document.querySelector(s),escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
 
 const I18N={
-  bn:{topNotice:'বাংলাদেশজুড়ে কিউরেটেড মাল্টি-ভেন্ডর মার্কেটপ্লেস · প্রথম অর্ডারে ১০% ছাড় কোড: HAAT10',delivTo:'ডেলিভারি:',searchBtn:'খুঁজুন',navCatalog:'ক্যাটালগ',navWishlist:'পছন্দ',navSeller:'সেলার সেন্টার',navAccount:'আমার অ্যাকাউন্ট',cartLabel:'কার্ট',heroTitle:'বাছাইকৃত কারিগরি,<br>এক মার্কেটপ্লেসে।',heroSub:'যাচাইকৃত বাংলাদেশি বিক্রেতা ও আধুনিক ব্র্যান্ডের সেরা পণ্য—এক কার্টে মাল্টি-ভেন্ডর অর্ডার, স্বচ্ছ ডেলিভারি চার্জ ও রিয়েল-টাইম অর্ডার ট্র্যাকিং।',shopNow:'কালেকশন দেখুন →',sellOnHaat:'বিক্রেতা হিসেবে যোগ দিন',heroCap:'কিউরেটেড এসেনশিয়ালস · ঢাকা ও সারাদেশে',tr1t:'যাচাইকৃত বিক্রেতা',tr1s:'প্রতিটি স্টোর ও পণ্য অ্যাডমিন রিভিউ-যুক্ত',tr2t:'স্বচ্ছ ডেলিভারি চার্জ',tr2s:'ঢাকা ৳৬০ · ঢাকার বাইরে ৳১২০',tr3t:'মাল্টি-ভেন্ডর কার্ট',tr3s:'এক অর্ডারে একাধিক বিক্রেতার পণ্য',tr4t:'ক্যাশ অন ডেলিভারি ও গেটওয়ে',tr4s:'COD, bKash, Nagad, Rocket ও SSLCOMMERZ',dealsHead:'ফ্ল্যাশ ডিলস',dealsSub:'সীমিত সময়ের বিশেষ মূল্যছাড়',trendHead:'ট্রেন্ডিং ও সেরা বাছাই',trendSub:'উচ্চ রেটিং ও স্টকে থাকা জনপ্রিয় পণ্য',catsHead:'ক্যাটাগরি অনুযায়ী কেনাকাটা',catalogHead:'জনপ্রিয় ও বাছাইকৃত পণ্য',discAll:'সব কালেকশন',discDeals:'মূল্যছাড় (Offers)',discTop:'টপ রেটেড',discStock:'স্টকে আছে',brandLbl:'ব্র্যান্ড',minLbl:'সর্বনিম্ন দাম (৳)',maxLbl:'সর্বোচ্চ দাম (৳)',sortLbl:'সাজান',applyBtn:'ফিল্টার করুন',resetBtn:'রিসেট',storesHead:'যাচাইকৃত স্টোরসমূহ',storesSub:'অ্যাডমিন যাচাইকৃত বাংলাদেশি বিক্রেতা',brandsHead:'পার্টনার ব্র্যান্ডসমূহ',sellerTitle:'HAAT-এ আপনার অনলাইন স্টোর খুলুন',sellerDesc:'নিবন্ধন করুন, পণ্য ও ভ্যারিয়েন্ট আপলোড করুন, কুরিয়ার শিপমেন্ট পরিচালনা করুন এবং স্বচ্ছ কমিশন রিপোর্ট দেখুন।',sellerCta:'Seller Workspace খুলুন →',footAbout:'বাংলাদেশের জন্য নির্মিত প্রিমিয়াম মাল্টি-ভেন্ডর ই-কমার্স মার্কেটপ্লেস। ক্রেতা, বিক্রেতা ও অপারেশন একত্রে সংযুক্ত।',cartTitle:'আপনার কার্ট ও চেকআউট',subLbl:'সাবটোটাল',shipLbl:'ডেলিভারি চার্জ',discLbl:'কুপন ছাড়',totLbl:'সর্বমোট',delivHead:'ডেলিভারি ঠিকানা (বাংলাদেশ)',relatedHead:'সম্পর্কিত ও বাছাইকৃত পণ্য'},
-  en:{topNotice:'Bangladesh Curated Multi-Vendor Marketplace · Use code HAAT10 for 10% off orders ৳1,000+',delivTo:'Deliver to:',searchBtn:'Search',navCatalog:'Catalog',navWishlist:'Wishlist',navSeller:'Seller Center',navAccount:'My Account',cartLabel:'Cart',heroTitle:'Curated Craft,<br>One Marketplace.',heroSub:'Shop verified Bangladeshi artisans and modern brands in a single cart—transparent shipping, multi-vendor fulfillment, and live tracking.',shopNow:'Explore Collection →',sellOnHaat:'Become a Seller',heroCap:'Curated Essentials · Dhaka & Nationwide',tr1t:'Verified Sellers',tr1s:'Every store & product is admin-approved',tr2t:'Transparent Shipping',tr2s:'Inside Dhaka ৳60 · Nationwide ৳120',tr3t:'Multi-Vendor Cart',tr3s:'Combine multiple shops in one checkout',tr4t:'COD & Sandbox Gateways',tr4s:'COD, bKash, Nagad, Rocket & SSLCOMMERZ',dealsHead:'Flash Deals',dealsSub:'Limited-time curated markdowns',trendHead:'Trending & Featured Picks',trendSub:'Top-rated and ready-to-ship favorites',catsHead:'Shop by Category',catalogHead:'Curated Products',discAll:'All Collection',discDeals:'Offers & Markdowns',discTop:'Top Rated',discStock:'In Stock',brandLbl:'Brand',minLbl:'Min Price (৳)',maxLbl:'Max Price (৳)',sortLbl:'Sort By',applyBtn:'Apply',resetBtn:'Reset',storesHead:'Verified Stores',storesSub:'Admin-verified Bangladeshi merchants',brandsHead:'Featured Brands',sellerTitle:'Launch Your Store on HAAT',sellerDesc:'Register your storefront, manage variants and stock movements, book couriers, and track net payouts.',sellerCta:'Open Seller Workspace →',footAbout:'Premium multi-vendor e-commerce marketplace built for Bangladesh—connecting customers, verified sellers, and operations.',cartTitle:'Your Cart & Checkout',subLbl:'Subtotal',shipLbl:'Shipping',discLbl:'Coupon Discount',totLbl:'Total',delivHead:'Delivery Address (Bangladesh)',relatedHead:'Related & Recommended Products'}
+  bn:{topNotice:'বাংলাদেশজুড়ে কিউরেটেড মাল্টি-ভেন্ডর মার্কেটপ্লেস · প্রথম অর্ডারে ১০% ছাড় কোড: HAAT10',delivTo:'ডেলিভারি:',searchBtn:'খুঁজুন',navCatalog:'ক্যাটালগ',navWishlist:'পছন্দ',navSeller:'সেলার সেন্টার',navAccount:'আমার অ্যাকাউন্ট',cartLabel:'কার্ট',heroTitle:'বাছাইকৃত কারিগরি,<br>এক মার্কেটপ্লেসে।',heroSub:'যাচাইকৃত বাংলাদেশি বিক্রেতা ও আধুনিক ব্র্যান্ডের সেরা পণ্য—এক কার্টে মাল্টি-ভেন্ডর অর্ডার, স্বচ্ছ ডেলিভারি চার্জ ও রিয়েল-টাইম অর্ডার ট্র্যাকিং।',shopNow:'কালেকশন দেখুন →',sellOnHaat:'বিক্রেতা হিসেবে যোগ দিন',heroCap:'কিউরেটেড এসেনশিয়ালস · ঢাকা ও সারাদেশে',tr1t:'যাচাইকৃত বিক্রেতা',tr1s:'প্রতিটি স্টোর ও পণ্য অ্যাডমিন রিভিউ-যুক্ত',tr2t:'স্বচ্ছ ডেলিভারি চার্জ',tr2s:'ঢাকা ৳৬০ · ঢাকার বাইরে ৳১২০',tr3t:'মাল্টি-ভেন্ডর কার্ট',tr3s:'এক অর্ডারে একাধিক বিক্রেতার পণ্য',tr4t:'ক্যাশ অন ডেলিভারি ও গেটওয়ে',tr4s:'COD, bKash, Nagad, Rocket ও SSLCOMMERZ',dealsHead:'ফ্ল্যাশ ডিলস',dealsSub:'সীমিত সময়ের বিশেষ মূল্যছাড়',trendHead:'ট্রেন্ডিং ও সেরা বাছাই',trendSub:'উচ্চ রেটিং ও স্টকে থাকা জনপ্রিয় পণ্য',catsHead:'ক্যাটাগরি অনুযায়ী কেনাকাটা',catalogHead:'জনপ্রিয় ও বাছাইকৃত পণ্য',discAll:'সব কালেকশন',discDeals:'মূল্যছাড় (Offers)',discBest:'সেরা বিক্রিত',discTop:'টপ রেটেড',discStock:'স্টকে আছে',recHead:'আপনার জন্য বাছাইকৃত',recSub:'আপনার আগ্রহ ও সর্বোচ্চ রেটিং অনুযায়ী নির্বাচিত',brandLbl:'ব্র্যান্ড',minLbl:'সর্বনিম্ন দাম (৳)',maxLbl:'সর্বোচ্চ দাম (৳)',sortLbl:'সাজান',applyBtn:'ফিল্টার করুন',resetBtn:'রিসেট',storesHead:'যাচাইকৃত স্টোরসমূহ',storesSub:'অ্যাডমিন যাচাইকৃত বাংলাদেশি বিক্রেতা',brandsHead:'পার্টনার ব্র্যান্ডসমূহ',sellerTitle:'HAAT-এ আপনার অনলাইন স্টোর খুলুন',sellerDesc:'নিবন্ধন করুন, পণ্য ও ভ্যারিয়েন্ট আপলোড করুন, কুরিয়ার শিপমেন্ট পরিচালনা করুন এবং স্বচ্ছ কমিশন রিপোর্ট দেখুন।',sellerCta:'Seller Workspace খুলুন →',footAbout:'বাংলাদেশের জন্য নির্মিত প্রিমিয়াম মাল্টি-ভেন্ডর ই-কমার্স মার্কেটপ্লেস। ক্রেতা, বিক্রেতা ও অপারেশন একত্রে সংযুক্ত।',cartTitle:'আপনার কার্ট ও চেকআউট',subLbl:'সাবটোটাল',shipLbl:'ডেলিভারি চার্জ',discLbl:'কুপন ছাড়',totLbl:'সর্বমোট',delivHead:'ডেলিভারি ঠিকানা (বাংলাদেশ)',relatedHead:'সম্পর্কিত ও বাছাইকৃত পণ্য'},
+  en:{topNotice:'Bangladesh Curated Multi-Vendor Marketplace · Use code HAAT10 for 10% off orders ৳1,000+',delivTo:'Deliver to:',searchBtn:'Search',navCatalog:'Catalog',navWishlist:'Wishlist',navSeller:'Seller Center',navAccount:'My Account',cartLabel:'Cart',heroTitle:'Curated Craft,<br>One Marketplace.',heroSub:'Shop verified Bangladeshi artisans and modern brands in a single cart—transparent shipping, multi-vendor fulfillment, and live tracking.',shopNow:'Explore Collection →',sellOnHaat:'Become a Seller',heroCap:'Curated Essentials · Dhaka & Nationwide',tr1t:'Verified Sellers',tr1s:'Every store & product is admin-approved',tr2t:'Transparent Shipping',tr2s:'Inside Dhaka ৳60 · Nationwide ৳120',tr3t:'Multi-Vendor Cart',tr3s:'Combine multiple shops in one checkout',tr4t:'COD & Sandbox Gateways',tr4s:'COD, bKash, Nagad, Rocket & SSLCOMMERZ',dealsHead:'Flash Deals',dealsSub:'Limited-time curated markdowns',trendHead:'Trending & Featured Picks',trendSub:'Top-rated and ready-to-ship favorites',catsHead:'Shop by Category',catalogHead:'Curated Products',discAll:'All Collection',discDeals:'Offers & Markdowns',discBest:'Best Sellers',discTop:'Top Rated',discStock:'In Stock',recHead:'Recommended for You',recSub:'Curated from your viewed categories and highest-rated picks',brandLbl:'Brand',minLbl:'Min Price (৳)',maxLbl:'Max Price (৳)',sortLbl:'Sort By',applyBtn:'Apply',resetBtn:'Reset',storesHead:'Verified Stores',storesSub:'Admin-verified Bangladeshi merchants',brandsHead:'Featured Brands',sellerTitle:'Launch Your Store on HAAT',sellerDesc:'Register your storefront, manage variants and stock movements, book couriers, and track net payouts.',sellerCta:'Open Seller Workspace →',footAbout:'Premium multi-vendor e-commerce marketplace built for Bangladesh—connecting customers, verified sellers, and operations.',cartTitle:'Your Cart & Checkout',subLbl:'Subtotal',shipLbl:'Shipping',discLbl:'Coupon Discount',totLbl:'Total',delivHead:'Delivery Address (Bangladesh)',relatedHead:'Related & Recommended Products'}
 };
 function applyStorefrontConfig(cfg){
   if(!cfg||typeof cfg!=='object')return;
@@ -758,6 +767,39 @@ function addToCartClamped(id,delta=1){
   return true;
 }
 
+function recordRecentProduct(p){
+  if(!p||!p.id)return;
+  try{
+    const prev=JSON.parse(localStorage.getItem('haat_recent_v1')||'[]');
+    const clean=Array.isArray(prev)?prev.filter(x=>x&&x.id&&x.id!==p.id):[];
+    clean.unshift({id:p.id,cat:p.category_slug||p.cat||''});
+    localStorage.setItem('haat_recent_v1',JSON.stringify(clean.slice(0,12)));
+  }catch{}
+}
+function drawRecommended(){
+  const sec=$('#recommendedSection'),strip=$('#recommendedStrip');
+  if(!sec||!strip)return;
+  const inStock=products.filter(p=>Number(p.stock||0)>0);
+  if(!apiReady||!inStock.length){sec.classList.add('hidden');strip.innerHTML='';return}
+  let recent=[];
+  try{const raw=JSON.parse(localStorage.getItem('haat_recent_v1')||'[]');if(Array.isArray(raw))recent=raw}catch{}
+  const recentCats=new Set(recent.map(x=>x.cat).filter(Boolean));
+  const recentIds=new Set(recent.map(x=>x.id));
+  const picks=[...inStock].sort((a,b)=>{
+    const scoreA=(recentCats.has(a.cat)?30:0)+(recentIds.has(a.id)?5:0)+Number(a.rating||0)*4+Number(a.reviewCount||0)*3+(a.origPrice>a.price?2:0);
+    const scoreB=(recentCats.has(b.cat)?30:0)+(recentIds.has(b.id)?5:0)+Number(b.rating||0)*4+Number(b.reviewCount||0)*3+(b.origPrice>b.price?2:0);
+    return scoreB-scoreA;
+  }).slice(0,4);
+  if(!picks.length){sec.classList.add('hidden');strip.innerHTML='';return}
+  sec.classList.remove('hidden');
+  strip.innerHTML=picks.map(p=>{
+    const hasDisc=p.origPrice>p.price,pct=hasDisc?Math.round((1-p.price/p.origPrice)*100):0;
+    const wished=wishlistIds.has(p.id);
+    const shopHtml=p.shop?'<button type="button" class="shopbtn" data-store-filter="'+escHtml(p.shop)+'">'+escHtml(p.shop)+'</button>':'<span>HAAT Seller</span>';
+    return '<article class="card"><div class="visual" data-open="'+escHtml(p.id)+'">'+(p.image?'<img class="product-image" src="'+escHtml(p.image)+'" alt="'+escHtml(p.bn)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">':p.icon)+(hasDisc?'<span class="badge">-'+pct+'%</span>':'')+'<button type="button" class="wishbtn '+(wished?'saved':'')+'" data-wish="'+escHtml(p.id)+'" title="Wishlist" aria-label="উইশলিস্ট — '+escHtml(p.bn)+'">'+(wished?'♥':'♡')+'</button></div><div class="cardbody"><div class="cardmeta"><span>'+escHtml(p.brand||p.cat)+'</span>'+shopHtml+'</div><h3 data-open="'+escHtml(p.id)+'">'+escHtml(p.bn)+'</h3><div class="muted">'+escHtml(p.en)+(p.reviewCount>0?' · ★ '+Number(p.rating).toFixed(1):'')+'</div><div class="pricerow"><span class="price">'+money(p.price)+'</span>'+(hasDisc?'<span class="oldprice">'+money(p.origPrice)+'</span>':'')+'</div><div class="cardfoot"><span class="stock">স্টক: '+Number(p.stock)+'</span><div class="cardactions"><button type="button" class="viewbtn" data-open="'+escHtml(p.id)+'">বিস্তারিত</button><button type="button" class="add" data-add="'+escHtml(p.id)+'">+ কার্টে</button></div></div></div></article>';
+  }).join('');
+}
+
 function drawProducts(){
   const term=$('#search').value.trim().toLowerCase();
   const minP=Number($('#minPrice').value||0),maxP=Number($('#maxPrice').value||0),sortVal=$('#sortFilter').value;
@@ -766,6 +808,7 @@ function drawProducts(){
     if(activeBrand&&p.brandSlug!==activeBrand)return false;
     if(activeStore&&p.shop!==activeStore)return false;
     if(activeDisc==='deals'&&!(p.origPrice>p.price))return false;
+    if(activeDisc==='best_sellers'&&!(Number(p.stock||0)>0))return false;
     if(activeDisc==='top_rated'&&!(Number(p.rating||0)>=4))return false;
     if(activeDisc==='in_stock'&&!(Number(p.stock||0)>0))return false;
     if(term&&!(p.bn+' '+p.en+' '+(p.brand||'')+' '+(p.shop||'')).toLowerCase().includes(term))return false;
@@ -776,6 +819,7 @@ function drawProducts(){
   if(sortVal==='price_asc')list=[...list].sort((a,b)=>a.price-b.price);
   else if(sortVal==='price_desc')list=[...list].sort((a,b)=>b.price-a.price);
   else if(sortVal==='rating_desc')list=[...list].sort((a,b)=>(Number(b.rating||0)-Number(a.rating||0))||(Number(b.reviewCount||0)-Number(a.reviewCount||0)));
+  else if(activeDisc==='best_sellers')list=[...list].sort((a,b)=>((Number(b.reviewCount||0)*10+Number(b.rating||0)*2+(b.origPrice>b.price?3:0))-(Number(a.reviewCount||0)*10+Number(a.rating||0)*2+(a.origPrice>a.price?3:0))));
   $('#resultCount').textContent=list.length+' টি পণ্য';
   const visible=list.slice(0,pageLimit);
   $('#loadMoreWrap').classList.toggle('hidden',list.length<=pageLimit);
@@ -869,6 +913,8 @@ async function openProductModal(productId){
     const p=pr.data;
     if(!p)throw Error('পণ্যটি পাওয়া যায়নি');
     currentModalProduct=p;
+    recordRecentProduct(p);
+    drawRecommended();
     const imgs=p.images&&p.images.length?p.images:(p.image?[p.image]:[]);
     $('#modalMainImg').innerHTML=imgs.length?'<img src="'+escHtml(imgs[0])+'" alt="'+escHtml(p.name_bn)+'" referrerpolicy="no-referrer">':'<span style="font-size:64px">📦</span>';
     $('#modalThumbs').innerHTML=imgs.map(u=>'<img src="'+escHtml(u)+'" alt="" data-thumb="'+escHtml(u)+'" referrerpolicy="no-referrer">').join('');
@@ -991,6 +1037,7 @@ async function toggleWishlist(pid){
     if(saved)wishlistIds.delete(pid);else wishlistIds.add(pid);
     updateWishlistBadge();
     drawProducts();
+    drawRecommended();
     if(currentModalProduct?.id===pid)$('#modalWishBtn').textContent=wishlistIds.has(pid)?'♥':'♡';
     toast(saved?'পছন্দের তালিকা থেকে সরানো হয়েছে':'পছন্দের তালিকায় যোগ হয়েছে ♥');
   }catch(e){toast(e.message)}
@@ -1016,6 +1063,7 @@ function handleProductGridClick(e){
 $('#grid').onclick=handleProductGridClick;
 $('#dealStrip').onclick=handleProductGridClick;
 $('#trendingStrip').onclick=handleProductGridClick;
+$('#recommendedStrip').onclick=handleProductGridClick;
 $('#storeGrid').onclick=e=>{const b=e.target.closest('[data-store-filter]');if(b)selectStore(b.dataset.storeFilter)};
 $('#activeStoreBanner').onclick=e=>{if(e.target.closest('[data-clear-store]')){activeStore='';pageLimit=12;drawStores();drawProducts()}};
 
@@ -1104,6 +1152,7 @@ async function syncCustomerSession(){
       wishlistIds=new Set((wishJson.data||[]).map(x=>x.id));
       updateWishlistBadge();
       drawProducts();
+      drawRecommended();
     }
     if(cartRes&&cartRes.ok&&apiReady){
       const cartJson=await cartRes.json();
@@ -1257,7 +1306,7 @@ async function connectCatalog(){
     notice.classList.add('hidden');
     catalog.textContent='সার্ভার থেকে পাওয়া অনুমোদিত পণ্য';
     $('#checkout').textContent='COD অর্ডার কনফার্ম';
-    drawCats();drawBrands();drawStores();drawDeals();drawProducts();drawCart();
+    drawCats();drawBrands();drawStores();drawDeals();drawProducts();drawRecommended();drawCart();
     syncCustomerSession();
     checkProductDeepLink();
   }catch(error){
@@ -1267,7 +1316,7 @@ async function connectCatalog(){
     notice.classList.remove('hidden');
     catalog.textContent='লাইভ ক্যাটালগ অফলাইন · Demo পণ্য দেখানো হচ্ছে না';
     $('#checkout').textContent='সার্ভার সংযোগ প্রয়োজন';
-    drawCats();drawBrands();drawStores();drawDeals();drawProducts();drawCart();
+    drawCats();drawBrands();drawStores();drawDeals();drawProducts();drawRecommended();drawCart();
   }
 }
 function checkProductDeepLink(){
