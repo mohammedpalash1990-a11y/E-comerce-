@@ -361,6 +361,9 @@ test('Frontend Master Copy portals: markup contracts, review column alignment, a
   assert.ok(adminHtml.includes('id="adminRoleMatrixRows"'));
   assert.ok(adminHtml.includes('id="adminStaffRows"'));
   assert.ok(adminHtml.includes('id="createAdminForm"'));
+  assert.ok(adminHtml.includes('id="orderPipelineStats"'));
+  assert.ok(adminHtml.includes('id="salesChartBox"'));
+  assert.ok(adminHtml.includes('id="recentOrdersTable"'));
   // Ensure Review Moderation renders created_at in column 1 matching <th>সময়</th>
   assert.match(adminHtml, /#adminReviewRows'\)\.innerHTML=\(r\.data\|\|\[\]\)\.map\(rv=>'<tr><td class="num">'\+esc\(\(rv\.created_at/);
 
@@ -374,6 +377,12 @@ test('Frontend Master Copy portals: markup contracts, review column alignment, a
   assert.ok(indexHtml.includes('id="recommendedSection"'));
   assert.ok(indexHtml.includes('id="recommendedStrip"'));
   assert.ok(indexHtml.includes('haat_recent_v1'));
+  assert.ok(indexHtml.includes('id="exploreAllBtn"'));
+  assert.ok(indexHtml.includes('id="megaMenu"'));
+  assert.ok(indexHtml.includes('id="mobileCatDrawer"'));
+  assert.ok(indexHtml.includes('id="heroSpotlight"'));
+  assert.ok(indexHtml.includes('id="shopSidebar"'));
+  assert.ok(indexHtml.includes('id="pdpTabs"'));
 
   for (const file of ['index.html', 'account.html', 'seller.html', 'admin.html']) {
     const html = fs.readFileSync(path.join('apps/web/public', file), 'utf8');

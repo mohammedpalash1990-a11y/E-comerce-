@@ -11,6 +11,8 @@
   --surface:#FFFFFF;
   --surface-alt:#EFECE4;
   --ink:#141517;
+  --sidebar:#0F1115;
+  --sidebar-hover:#1B1F27;
   --muted:#646058;
   --accent:#9B7B43;
   --gold:#C8A96A;
@@ -22,68 +24,155 @@
   --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans Bengali',sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 var(--sans)}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14.5px/1.55 var(--sans);overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 .num{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
-header{background:var(--ink);color:#F8F6F1;padding:15px max(18px,calc((100% - 1220px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid #2A2B2E}
-.brand{font:700 26px/1 var(--serif);color:var(--gold);letter-spacing:.14em}
-.headright{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:13px}
-main{max-width:1220px;margin:24px auto;padding:0 18px 52px}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:22px;margin:16px 0}
-h1,h2,h3{margin-top:0;font-family:var(--serif);font-weight:600}
 .muted{color:var(--muted);font-size:13px}
 .gold{color:var(--accent)}
-input,select,textarea,button{font:inherit;padding:9px 11px;border:1px solid var(--line-strong);border-radius:4px;max-width:100%}
+
+/* Auth / Topbar Header when logged out */
+.guest-header{background:var(--ink);color:#F8F6F1;padding:15px max(18px,calc((100% - 1220px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid #2A2B2E}
+.brand{font:700 24px/1 var(--serif);color:var(--gold);letter-spacing:.14em;display:inline-flex;align-items:center;gap:8px}
+.headright{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}
+
+/* Login Container */
+.login-wrap{max-width:460px;margin:48px auto;padding:0 16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;margin:14px 0}
+h1,h2,h3{margin-top:0;font-family:var(--serif);font-weight:600}
+
+/* Admin Workspace Shell (Obsidian Left Sidebar + White Topbar) */
+.admin-shell{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.admin-sidebar{background:var(--sidebar);color:#E8E3D9;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid #23262E;z-index:50}
+.side-head{padding:18px 18px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #23262E}
+.side-close{display:none;background:transparent;border:1px solid #353944;color:#E8E3D9;border-radius:4px;padding:4px 9px;font-size:13px;cursor:pointer}
+.side-nav{padding:12px 10px 24px;display:grid;gap:4px}
+.side-group{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#8E8B82;padding:12px 10px 4px;font-weight:700}
+.side-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#D6D1C6;padding:9px 12px;border-radius:6px;font-size:13.5px;font-weight:600;cursor:pointer;transition:background .15s,color .15s}
+.side-btn:hover{background:var(--sidebar-hover);color:#FFF}
+.side-btn.active{background:var(--accent);color:#FFF;border-color:var(--gold)}
+.side-btn .side-lbl{display:inline-flex;align-items:center;gap:9px}
+.side-badge{background:#232732;color:var(--gold);border:1px solid #3A3F4B;border-radius:4px;padding:1px 6px;font-size:11px;font-variant-numeric:tabular-nums}
+.side-btn.active .side-badge{background:rgba(0,0,0,.25);color:#FFF;border-color:rgba(255,255,255,.3)}
+
+.admin-main-col{min-width:0;display:flex;flex-direction:column}
+.admin-topbar{position:sticky;top:0;z-index:35;background:var(--surface);border-bottom:1px solid var(--line);padding:10px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top-link{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line-strong);border-radius:5px;font-size:13px;font-weight:600;background:var(--canvas)}
+.top-link:hover{border-color:var(--ink);background:var(--surface-alt)}
+.menu-btn{display:none;background:var(--ink);color:#F8F6F1;border:1px solid var(--ink);border-radius:5px;padding:6px 10px;font-size:14px;cursor:pointer}
+.top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.workspace-body{padding:20px 22px 56px;max-width:1340px;width:100%;margin:0 auto}
+
+/* Inputs & Buttons */
+input,select,textarea,button{font:inherit;padding:8px 11px;border:1px solid var(--line-strong);border-radius:5px;max-width:100%}
 input,select,textarea{width:100%;background:var(--canvas);color:var(--ink)}
 button{cursor:pointer;background:var(--surface);font-weight:600}
 .btn{background:var(--ink);color:#F8F6F1;border-color:var(--ink)}
 .btn:hover{background:#2B2D31}
+.btn-accent{background:var(--accent);color:#FFF;border-color:var(--accent)}
+.btn-accent:hover{background:#836634}
 .soft{background:var(--surface-alt);border:1px solid var(--line-strong)}
 .approve{background:#ECF4EE;border:1px solid #A8CFB4;color:var(--success)}
 .reject{background:#FAEBE8;border:1px solid #E2B3AA;color:var(--danger)}
+.langbtn{background:transparent;border:1px solid #4A473F;color:#F2EAD8;padding:5px 10px;border-radius:4px;font-size:12px;cursor:pointer}
+.langbtn-light{background:var(--canvas);border:1px solid var(--line-strong);color:var(--ink);padding:5px 10px;border-radius:4px;font-size:12px;font-weight:700;cursor:pointer}
+
 .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .field{display:grid;gap:5px;font-size:13px;color:var(--muted)}
 .wide{grid-column:1/-1}
 .toolbar{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
 .tablewrap{overflow:auto}
 table{border-collapse:collapse;width:100%;min-width:720px}
-th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
-th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
-.status{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--surface-alt);border:1px solid var(--line-strong);padding:3px 8px;border-radius:2px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:16px}
-.stat span{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.stat b{display:block;font-size:24px;margin-top:6px;font-variant-numeric:tabular-nums}
-.notice{padding:11px 14px;border-radius:4px;background:var(--surface-alt);border:1px solid var(--line);margin:12px 0;font-size:14px;line-height:1.55}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top}
+th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.status{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;background:var(--surface-alt);border:1px solid var(--line-strong);padding:3px 8px;border-radius:3px}
+.notice{padding:11px 14px;border-radius:5px;background:var(--surface-alt);border:1px solid var(--line);margin:12px 0;font-size:13.5px;line-height:1.55}
 .notice.ok{background:#ECF4EE;border-color:#A8CFB4;color:var(--success)}
 .notice.err{background:#FAEBE8;border-color:#E2B3AA;color:var(--danger)}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.tab{background:var(--surface);border:1px solid var(--line-strong);border-radius:4px;padding:8px 14px;font-size:13px}
+.subord-row{border:1px solid var(--line);background:var(--surface);border-radius:5px;padding:10px;margin-top:8px;display:grid;gap:6px;font-size:13px}
+
+/* Executive Dashboard KPI + Pipeline + Analytics Split */
+.dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.dash-head h1{margin:0;font-size:24px}
+.dash-filter-bar{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.dash-filter-bar label{display:grid;gap:3px;font-size:11.5px;color:var(--muted);font-weight:600}
+.dash-filter-bar input{width:auto;padding:6px 9px;background:var(--surface);font-size:13px}
+
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:12px}
+.stat-ico{width:38px;height:38px;border-radius:7px;display:grid;place-items:center;font-size:16px;font-weight:700;background:#F5EFE3;color:var(--accent);flex-shrink:0;border:1px solid #E5D9BE}
+.stat-meta span{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;display:block}
+.stat-meta b{display:block;font-size:21px;margin-top:2px;font-variant-numeric:tabular-nums;color:var(--ink)}
+
+/* 5-Card Order Status Pipeline Strip */
+.pipeline-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:14px 0}
+.pipe-card{border-radius:8px;padding:14px 16px;border:1px solid transparent;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s;display:grid;gap:4px}
+.pipe-card:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(20,21,23,.06)}
+.pipe-card b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1.1}
+.pipe-card span{font-size:12.5px;font-weight:600}
+.pipe-amber{background:#FFF8E7;border-color:#F3DFAD;color:#9A6500}
+.pipe-blue{background:#EFF6FF;border-color:#C7DDFC;color:#1D4ED8}
+.pipe-indigo{background:#EEF2FF;border-color:#CFD8FE;color:#4338CA}
+.pipe-emerald{background:#ECFDF5;border-color:#B7EBD0;color:#047857}
+.pipe-rose{background:#FEF2F2;border-color:#F8CACA;color:#B91C1C}
+
+/* 2-Column Analytics Split */
+.dash-split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin:14px 0 18px;align-items:stretch}
+.dash-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px;display:flex;flex-direction:column}
+.dash-card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.dash-card-head h2{margin:0;font-size:17px}
+.chart-wrap{flex:1;min-height:210px;display:flex;flex-direction:column;justify-content:center}
+.chart-tooltip{font-size:12px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.recent-row-btn{cursor:pointer}
+.recent-row-btn:hover td{background:var(--canvas)}
+
+/* Tab bar (synchronized with sidebar) */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
+.tab{background:var(--surface);border:1px solid var(--line-strong);border-radius:5px;padding:7px 13px;font-size:13px}
 .tab.active{background:var(--ink);color:#F8F6F1;border-color:var(--ink)}
-.login{max-width:440px;margin:52px auto}
-.langbtn{background:transparent;border:1px solid #4A473F;color:#F2EAD8;padding:4px 10px;border-radius:3px;font-size:12px;cursor:pointer}
-.langbtn:hover{border-color:var(--gold);color:var(--gold)}
-.subord-row{border:1px solid var(--line);background:var(--surface);border-radius:4px;padding:10px;margin-top:8px;display:grid;gap:6px;font-size:13px}
+
+.side-backdrop{display:none;position:fixed;inset:0;background:rgba(15,17,21,.55);z-index:45}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media(max-width:820px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.formgrid{grid-template-columns:1fr}.panel{padding:16px}}
+
+@media(max-width:1120px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipeline-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .dash-split{grid-template-columns:1fr}
+}
+@media(max-width:960px){
+  .admin-shell{grid-template-columns:1fr}
+  .admin-sidebar{position:fixed;left:0;top:0;bottom:0;width:256px;transform:translateX(-105%);transition:transform .2s ease}
+  .admin-sidebar.open{transform:translateX(0)}
+  .side-backdrop.open{display:block}
+  .side-close{display:inline-block}
+  .menu-btn{display:inline-flex;align-items:center;gap:6px}
+}
+@media(max-width:600px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pipeline-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .formgrid{grid-template-columns:1fr}
+  .workspace-body{padding:14px 14px 48px}
+  .panel{padding:15px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
-<header>
+
+<header id="guestHeader" class="guest-header">
   <a href="./" class="brand">HAAT<span style="color:#F8F6F1">.</span> <small style="font:600 11px var(--sans);color:#C8A96A;letter-spacing:.1em">/ ADMIN</small></a>
   <div class="headright">
     <a href="./">← Storefront</a>
     <a href="seller.html">Seller Workspace</a>
-    <button type="button" class="langbtn" id="langToggle">EN</button>
+    <button type="button" class="langbtn" id="langToggleGuest">EN</button>
     <small id="apiStatus" role="status" style="color:#C8A96A;font-size:12px;padding:4px 8px;border-radius:3px">API সংযোগ পরীক্ষা হচ্ছে…</small>
   </div>
 </header>
 
-<main>
-  <section id="login" class="panel login">
+<section id="login" class="login-wrap">
+  <div class="panel">
     <h1 class="gold" data-i18n="loginTitle">অ্যাডমিন লগইন</h1>
     <p class="muted" data-i18n="loginSub">মার্কেটপ্লেস অপারেশন, যাচাই ও অর্থনীতি পরিচালনা করুন।</p>
     <form id="loginForm" class="formgrid">
@@ -93,480 +182,575 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05
     </form>
     <p id="loginMsg" class="notice hidden"></p>
     <small class="muted">ডেভেলপমেন্ট ডেমো অ্যাকাউন্টের তথ্য README-তে দেওয়া আছে। লাইভ সাইটে ডেমো পাসওয়ার্ড ব্যবহার করবেন না।</small>
-  </section>
+  </div>
+</section>
 
-  <section id="console" class="hidden">
-    <div class="panel toolbar">
-      <div>
-        <h1 class="gold" style="margin-bottom:4px" data-i18n="consoleTitle">Admin Operations Console</h1>
-        <p class="muted" style="margin:0" data-i18n="consoleSub">বিক্রেতা, পণ্য, অর্ডার, ইনভেন্টরি, পেআউট ও আর্থিক রিপোর্ট নিয়ন্ত্রণ।</p>
+<div id="console" class="admin-shell hidden">
+  <div id="adminSideBackdrop" class="side-backdrop"></div>
+  <aside id="adminSidebar" class="admin-sidebar" aria-label="Admin Navigation">
+    <div class="side-head">
+      <a href="./" class="brand" style="font-size:20px">HAAT<span style="color:#F8F6F1">.</span> <small style="font:600 10px var(--sans);color:#C8A96A;letter-spacing:.08em">ADMIN</small></a>
+      <button type="button" id="adminSideClose" class="side-close" aria-label="Close Menu">✕</button>
+    </div>
+    <nav class="side-nav">
+      <button type="button" class="side-btn active" data-side-tab="operations" data-jump="dashTop"><span class="side-lbl">📊 Dashboard</span></button>
+      <div class="side-group">Marketplace Ops</div>
+      <button type="button" class="side-btn" data-side-tab="operations" data-jump="secSellers"><span class="side-lbl">🏪 Sellers &amp; Stores</span><span class="side-badge" id="sidePendSellers">0</span></button>
+      <button type="button" class="side-btn" data-side-tab="operations" data-jump="secPendingProds"><span class="side-lbl">⏳ Product Approvals</span><span class="side-badge" id="sidePendProds">0</span></button>
+      <button type="button" class="side-btn" data-side-tab="operations" data-jump="secAllProds"><span class="side-lbl">📦 All Products</span></button>
+      <button type="button" class="side-btn" data-side-tab="operations" data-jump="secOrders"><span class="side-lbl">🛒 Online Orders</span></button>
+      <div class="side-group">People &amp; Stock</div>
+      <button type="button" class="side-btn" data-side-tab="customers"><span class="side-lbl">👥 Customers</span></button>
+      <button type="button" class="side-btn" data-side-tab="inventory"><span class="side-lbl">📋 Inventory Center</span></button>
+      <div class="side-group">Finance &amp; Growth</div>
+      <button type="button" class="side-btn" data-side-tab="finance"><span class="side-lbl">💰 Finance &amp; Payouts</span></button>
+      <button type="button" class="side-btn" data-side-tab="finance" data-jump="secPayments"><span class="side-lbl">💳 Payments Ledger</span></button>
+      <button type="button" class="side-btn" data-side-tab="catalog"><span class="side-lbl">🏷️ Coupons &amp; Catalog</span></button>
+      <button type="button" class="side-btn" data-side-tab="catalog" data-jump="secReviews"><span class="side-lbl">⭐ Product Reviews</span></button>
+      <button type="button" class="side-btn" data-side-tab="catalog" data-jump="secAudit"><span class="side-lbl">🛡 Audit Logs</span></button>
+      <div class="side-group">Configuration</div>
+      <button type="button" class="side-btn" data-side-tab="settings"><span class="side-lbl">⚙ Banners &amp; Roles</span></button>
+    </nav>
+  </aside>
+
+  <div class="admin-main-col">
+    <div class="admin-topbar">
+      <div class="top-left">
+        <button type="button" id="adminMenuBtn" class="menu-btn" aria-label="Open Navigation">☰ Menu</button>
+        <a href="./" class="top-link">🌐 Storefront</a>
+        <a href="seller.html" class="top-link">🏬 Seller Workspace</a>
+        <small id="apiStatusShell" class="muted" style="font-size:12px"></small>
       </div>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div class="top-right">
+        <button type="button" class="langbtn-light" id="langToggle">EN</button>
         <button id="refresh" type="button" class="btn" data-i18n="btnRefresh">রিফ্রেশ</button>
         <button id="logout" type="button" class="reject" data-i18n="btnLogout">লগআউট</button>
       </div>
     </div>
 
-    <section class="stats" id="dashboardStats">
-      <article class="stat"><span class="muted" data-i18n="kpiRev">নিশ্চিত আয় (PAID)</span><b>—</b></article>
-      <article class="stat"><span class="muted" data-i18n="kpiOrd">মোট অর্ডার</span><b>—</b></article>
-      <article class="stat"><span class="muted" data-i18n="kpiCust">কাস্টমার</span><b>—</b></article>
-      <article class="stat"><span class="muted" data-i18n="kpiSell">বিক্রেতা</span><b>—</b></article>
-      <article class="stat"><span class="muted" data-i18n="kpiPendSell">অপেক্ষমাণ বিক্রেতা</span><b>—</b></article>
-      <article class="stat"><span class="muted" data-i18n="kpiPendProd">অপেক্ষমাণ পণ্য</span><b>—</b></article>
-      <article class="stat"><span class="muted" data-i18n="kpiProd">মোট পণ্য</span><b>—</b></article>
-      <article class="stat"><span class="muted" data-i18n="kpiPayout">পেআউট অপেক্ষমাণ</span><b>—</b></article>
-    </section>
+    <main class="workspace-body">
+      <div class="tabs" id="adminTabs">
+        <button type="button" class="tab active" data-atab="operations" data-i18n="tabOps">সেলার, পণ্য ও অর্ডার</button>
+        <button type="button" class="tab" data-atab="customers" data-i18n="tabCust">কাস্টমার</button>
+        <button type="button" class="tab" data-atab="inventory" data-i18n="tabInv">ইনভেন্টরি অনুমোদন</button>
+        <button type="button" class="tab" data-atab="finance" data-i18n="tabFin">অর্থ, পেআউট ও রিফান্ড</button>
+        <button type="button" class="tab" data-atab="catalog" data-i18n="tabCat">কুপন, ক্যাটাগরি ও অডিট</button>
+        <button type="button" class="tab" data-atab="settings" data-i18n="tabSet">ব্যানার, সেটিংস ও রোল</button>
+      </div>
 
-    <div class="tabs" id="adminTabs">
-      <button type="button" class="tab active" data-atab="operations" data-i18n="tabOps">সেলার, পণ্য ও অর্ডার</button>
-      <button type="button" class="tab" data-atab="customers" data-i18n="tabCust">কাস্টমার</button>
-      <button type="button" class="tab" data-atab="inventory" data-i18n="tabInv">ইনভেন্টরি অনুমোদন</button>
-      <button type="button" class="tab" data-atab="finance" data-i18n="tabFin">অর্থ, পেআউট ও রিফান্ড</button>
-      <button type="button" class="tab" data-atab="catalog" data-i18n="tabCat">কুপন, ক্যাটাগরি ও অডিট</button>
-      <button type="button" class="tab" data-atab="settings" data-i18n="tabSet">ব্যানার, সেটিংস ও রোল</button>
-    </div>
-
-    <div class="aview" id="aview-operations">
-      <section class="panel">
-        <div class="toolbar">
-          <h2>বিক্রেতা আবেদন ও স্টোর</h2>
-          <div style="display:flex;gap:8px;align-items:center">
-            <select id="sellerStatusFilter" style="width:auto">
-              <option value="PENDING">অপেক্ষমাণ (PENDING)</option>
-              <option value="APPROVED">অনুমোদিত (APPROVED)</option>
-              <option value="SUSPENDED">স্থগিত (SUSPENDED)</option>
-              <option value="REJECTED">প্রত্যাখ্যাত (REJECTED)</option>
-            </select>
+      <div class="aview" id="aview-operations">
+        <div id="dashTop" class="dash-head">
+          <div>
+            <h1 class="gold" data-i18n="consoleTitle">Dashboard</h1>
+            <p class="muted" id="dashPeriodLabel" style="margin:2px 0 0" data-i18n="consoleSub">বিক্রেতা, পণ্য, অর্ডার, ইনভেন্টরি, পেআউট ও আর্থিক রিপোর্ট নিয়ন্ত্রণ।</p>
+          </div>
+          <div class="dash-filter-bar">
+            <label>From<input id="dashFrom" type="date"></label>
+            <label>To<input id="dashTo" type="date"></label>
+            <button type="button" id="dashFilterBtn" class="btn-accent">Filter</button>
           </div>
         </div>
-        <div id="sellerMsg" class="notice hidden"></div>
-        <div id="sellerDetailBox" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>দোকান</th><th>মালিক</th><th>ফোন</th><th>কমিশন</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="sellerRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
 
-      <section class="panel">
-        <h2>অনুমোদনের অপেক্ষায় পণ্য</h2>
-        <div id="msg" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>ছবি</th><th>পণ্য</th><th>বিক্রেতা</th><th>ক্যাটাগরি</th><th>দাম</th><th>স্টক</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="pendingRows"><tr><td colspan="7">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
+        <section class="stats" id="dashboardStats">
+          <article class="stat"><div class="stat-ico">৳</div><div class="stat-meta"><span class="muted" data-i18n="kpiRev">নিশ্চিত আয় (PAID)</span><b>—</b></div></article>
+          <article class="stat"><div class="stat-ico">🛒</div><div class="stat-meta"><span class="muted" data-i18n="kpiOrd">মোট অর্ডার</span><b>—</b></div></article>
+          <article class="stat"><div class="stat-ico">👥</div><div class="stat-meta"><span class="muted" data-i18n="kpiCust">কাস্টমার</span><b>—</b></div></article>
+          <article class="stat"><div class="stat-ico">🏪</div><div class="stat-meta"><span class="muted" data-i18n="kpiSell">বিক্রেতা</span><b>—</b></div></article>
+          <article class="stat"><div class="stat-ico">⏳</div><div class="stat-meta"><span class="muted" data-i18n="kpiPendSell">অপেক্ষমাণ বিক্রেতা</span><b>—</b></div></article>
+          <article class="stat"><div class="stat-ico">📋</div><div class="stat-meta"><span class="muted" data-i18n="kpiPendProd">অপেক্ষমাণ পণ্য</span><b>—</b></div></article>
+          <article class="stat"><div class="stat-ico">📦</div><div class="stat-meta"><span class="muted" data-i18n="kpiProd">মোট পণ্য</span><b>—</b></div></article>
+          <article class="stat"><div class="stat-ico">💳</div><div class="stat-meta"><span class="muted" data-i18n="kpiPayout">পেআউট অপেক্ষমাণ</span><b>—</b></div></article>
+        </section>
 
-      <section class="panel">
-        <div class="toolbar">
-          <h2>সব পণ্যের তালিকা ও মডারেশন</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <select id="adminProdStatus" style="width:auto">
-              <option value="">সব অবস্থা</option>
-              <option value="ACTIVE">সক্রিয় (ACTIVE)</option>
-              <option value="PENDING_REVIEW">অপেক্ষমাণ (PENDING_REVIEW)</option>
-              <option value="SUSPENDED">স্থগিত (SUSPENDED)</option>
-              <option value="REJECTED">প্রত্যাখ্যাত (REJECTED)</option>
-            </select>
-            <input id="adminProdSearch" placeholder="পণ্যের নাম খুঁজুন…" style="width:190px">
-            <button id="refreshAdminProds" type="button" class="soft">রিফ্রেশ</button>
-          </div>
-        </div>
-        <div id="allProdMsg" class="notice hidden"></div>
-        <div id="adminEditProductBox" class="notice hidden" data-testid="admin-edit-product-box">
-          <div class="toolbar"><b>পণ্য সম্পাদনা (Admin Edit)</b><button type="button" id="cancelAdminProdEdit" class="soft" style="padding:4px 10px">বন্ধ</button></div>
-          <form id="adminEditProductForm" class="formgrid" style="margin-top:10px">
-            <input type="hidden" name="id">
-            <label class="field">বাংলা নাম<input name="name_bn" maxlength="160" required></label>
-            <label class="field">English Name<input name="name_en" maxlength="160" required></label>
-            <label class="field">ক্যাটাগরি<select name="category_slug" id="adminEditCat" required></select></label>
-            <label class="field">ব্র্যান্ড<select name="brand_slug" id="adminEditBrand"><option value="">কোনোটি নয়</option></select></label>
-            <label class="field">দাম (৳)<input name="price_bdt" type="number" min="0.01" step="0.01" required></label>
-            <label class="field">ডিসকাউন্ট দাম (৳, ঐচ্ছিক)<input name="discount_price_bdt" type="number" min="0.01" step="0.01"></label>
-            <label class="field">স্টক<input name="stock" type="number" min="0" max="1000000" step="1" required></label>
-            <label class="field">SKU<input name="sku" maxlength="40"></label>
-            <label class="field wide">ছবির URL (HTTPS বা বর্তমান পাথ)<input name="image_url" maxlength="500"></label>
-            <label class="field wide">বিবরণ<textarea name="description" rows="2" maxlength="5000"></textarea></label>
-            <div style="display:flex;gap:8px" class="wide">
-              <button type="submit" class="btn">পরিবর্তন সংরক্ষণ</button>
-              <button type="button" id="cancelAdminProdEdit2" class="soft">বাতিল</button>
+        <section class="pipeline-grid" id="orderPipelineStats" aria-label="Order Status Pipeline">
+          <button type="button" class="pipe-card pipe-amber" data-pipe-status="AWAITING_PAYMENT">
+            <b id="pipePending">0</b>
+            <span>Pending Payment</span>
+          </button>
+          <button type="button" class="pipe-card pipe-blue" data-pipe-status="CONFIRMED">
+            <b id="pipeConfirmed">0</b>
+            <span>Confirmed</span>
+          </button>
+          <button type="button" class="pipe-card pipe-indigo" data-pipe-status="PROCESSING">
+            <b id="pipeTransit">0</b>
+            <span>Processing / On The Way</span>
+          </button>
+          <button type="button" class="pipe-card pipe-emerald" data-pipe-status="DELIVERED">
+            <b id="pipeDelivered">0</b>
+            <span>Delivered</span>
+          </button>
+          <button type="button" class="pipe-card pipe-rose" data-pipe-status="CANCELLED">
+            <b id="pipeCancelled">0</b>
+            <span>Cancelled</span>
+          </button>
+        </section>
+
+        <section class="dash-split">
+          <article class="dash-card" id="salesChartPanel">
+            <div class="dash-card-head">
+              <h2>Sales Last 30 Days</h2>
+              <span class="muted num" id="salesChartBadge">৳0 · 0 orders</span>
             </div>
-          </form>
-        </div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>ছবি</th><th>পণ্য</th><th>বিক্রেতা</th><th>দাম</th><th>স্টক আপডেট</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="allProductRows"><tr><td colspan="7">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="toolbar">
-          <h2>সাম্প্রতিক অর্ডারসমূহ</h2>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <select id="orderStatusFilter" style="width:auto">
-              <option value="">সব অবস্থা</option>
-              <option value="CONFIRMED">CONFIRMED</option>
-              <option value="PROCESSING">PROCESSING</option>
-              <option value="SHIPPED">SHIPPED</option>
-              <option value="DELIVERED">DELIVERED</option>
-              <option value="CANCELLED">CANCELLED</option>
-              <option value="AWAITING_PAYMENT">AWAITING_PAYMENT</option>
-            </select>
-            <input id="orderSearchInput" placeholder="অর্ডার বা ফোন খুঁজুন…" style="width:210px">
-            <button id="refreshOrders" type="button" class="btn">অর্ডার রিফ্রেশ</button>
-          </div>
-        </div>
-        <div id="orderMsg" class="notice hidden"></div>
-        <div id="orderDetailBox" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table style="min-width:880px">
-            <thead><tr><th>অর্ডার / গ্রাহক</th><th>ডেলিভারি</th><th>পণ্য</th><th>মোট</th><th>অবস্থা</th><th>আপডেট</th></tr></thead>
-            <tbody id="orderRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <div class="aview hidden" id="aview-customers">
-      <section class="panel">
-        <div class="toolbar">
-          <div>
-            <h2>কাস্টমার ম্যানেজমেন্ট</h2>
-            <p class="muted" style="margin:0">গ্রাহকদের প্রোফাইল, অর্ডার ইতিহাস এবং অ্যাকাউন্ট স্ট্যাটাস পরিচালনা করুন।</p>
-          </div>
-          <div style="display:flex;gap:8px">
-            <input id="custSearchInput" placeholder="নাম, মোবাইল বা ইমেইল…" style="width:220px">
-            <button id="refreshCustomers" type="button" class="btn">খুঁজুন</button>
-          </div>
-        </div>
-        <div id="custMsg" class="notice hidden"></div>
-        <div id="custDetailBox" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>নাম</th><th>মোবাইল</th><th>ইমেইল</th><th>অর্ডার</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="customerRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <div class="aview hidden" id="aview-inventory">
-      <section class="panel">
-        <div class="toolbar">
-          <div>
-            <h2>Inventory Approval Center</h2>
-            <p class="muted" style="margin:0">বিক্রেতার স্টক পরিবর্তনের অনুরোধ যাচাই করে অনুমোদন বা প্রত্যাখ্যান করুন।</p>
-          </div>
-          <button id="refreshInventoryAdmin" type="button" class="btn">রিফ্রেশ</button>
-        </div>
-        <div class="notice" id="adminInventorySummary">Inventory report লোড হচ্ছে…</div>
-        <div class="toolbar">
-          <h3>অনুমোদনের অপেক্ষায়</h3>
-          <label style="display:flex;gap:8px;align-items:center;font-size:13px">সিদ্ধান্তের নোট:
-            <input id="inventoryDecisionNote" value="Verified stock count" style="width:240px">
-          </label>
-        </div>
-        <div id="inventoryMsg" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>বিক্রেতা</th><th>পণ্য</th><th>বর্তমান অনুরোধ</th><th>কারণ</th><th>সময়</th><th>সিদ্ধান্ত</th></tr></thead>
-            <tbody id="inventoryApprovalRows"><tr><td colspan="6">লোড হচ্ছে…</td></tr></tbody>
-          </table>
-        </div>
-        <h3 style="margin-top:18px">Low-stock alerts (৫ বা কম)</h3>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>পণ্য</th><th>বিক্রেতা</th><th>স্টক</th></tr></thead>
-            <tbody id="adminLowStockRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <div class="aview hidden" id="aview-finance">
-      <section class="panel">
-        <div class="toolbar">
-          <h2 data-i18n="secFin">আর্থিক সারসংক্ষেপ ও রিপোর্ট</h2>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-            <select id="repSeller" aria-label="বিক্রেতা নির্বাচন" style="width:auto"><option value="">সব বিক্রেতা (Global)</option></select>
-            <input id="repFrom" type="date" style="width:auto">
-            <input id="repTo" type="date" style="width:auto">
-            <button type="button" id="loadFinanceBtn" class="btn">রিপোর্ট দেখুন</button>
-            <button type="button" id="exportCsvBtn" class="soft">CSV ডাউনলোড</button>
-          </div>
-        </div>
-        <div id="financeSummaryBox" class="notice">আর্থিক তথ্য লোড হচ্ছে…</div>
-        <div id="periodReportBox" class="notice" style="margin-top:8px">সময়সীমা ভিত্তিক রিপোর্ট লোড হচ্ছে…</div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>তারিখ</th><th>অর্ডার সংখ্যা</th><th>গ্রস বিক্রি</th></tr></thead>
-            <tbody id="financeReportRows"><tr><td colspan="3">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>পেআউট অনুরোধসমূহ</h2>
-        <div id="payoutAdminMsg" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>দোকান</th><th>পদ্ধতি / অ্যাকাউন্ট</th><th>পরিমাণ</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="adminPayoutRows"><tr><td colspan="5">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>রিফান্ড তালিকা</h2>
-        <div id="refundAdminMsg" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>অর্ডার</th><th>পরিমাণ</th><th>কারণ</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="adminRefundRows"><tr><td colspan="5">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="toolbar">
-          <div>
-            <h2>পেমেন্ট ম্যানেজমেন্ট (Payment Management)</h2>
-            <p class="muted" style="margin:0">সকল অর্ডারের COD ও অনলাইন গেটওয়ে পেমেন্ট অবস্থা ও লেনদেন রেফারেন্স।</p>
-          </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <select id="payStatusFilter" style="width:auto">
-              <option value="">সব অবস্থা</option>
-              <option value="PAID">PAID</option>
-              <option value="PENDING">PENDING</option>
-              <option value="INITIATED">INITIATED</option>
-              <option value="FAILED">FAILED</option>
-              <option value="CANCELLED">CANCELLED</option>
-              <option value="REFUNDED">REFUNDED</option>
-            </select>
-            <select id="payMethodFilter" style="width:auto">
-              <option value="">সব মাধ্যম</option>
-              <option value="COD">COD</option>
-              <option value="BKASH">bKash</option>
-              <option value="NAGAD">Nagad</option>
-              <option value="ROCKET">Rocket</option>
-              <option value="SSLCOMMERZ">SSLCOMMERZ</option>
-              <option value="CARD">CARD</option>
-            </select>
-            <button type="button" id="refreshPaymentsBtn" class="soft">রিফ্রেশ</button>
-          </div>
-        </div>
-        <div id="paymentAdminMsg" class="notice hidden"></div>
-        <div class="tablewrap" style="margin-top:10px">
-          <table>
-            <thead><tr><th>সময়</th><th>অর্ডার / গ্রাহক</th><th>মাধ্যম</th><th>পরিমাণ</th><th>অবস্থা</th><th>গেটওয়ে রেফ</th></tr></thead>
-            <tbody id="adminPaymentRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="toolbar">
-          <h2>সাম্প্রতিক আর্থিক লেনদেন (Transactions Ledger)</h2>
-          <div style="display:flex;gap:8px;align-items:center">
-            <select id="txKindFilter" style="width:auto">
-              <option value="">সব ধরন</option>
-              <option value="COMMISSION">COMMISSION</option>
-              <option value="SELLER_EARNING">SELLER_EARNING</option>
-              <option value="SELLER_REVERSAL">SELLER_REVERSAL</option>
-              <option value="PAYOUT">PAYOUT</option>
-              <option value="REFUND">REFUND</option>
-            </select>
-            <button type="button" id="refreshTxBtn" class="soft">রিফ্রেশ</button>
-          </div>
-        </div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>সময়</th><th>ধরন</th><th>অর্ডার / রেফ</th><th>পরিমাণ</th></tr></thead>
-            <tbody id="adminTxRows"><tr><td colspan="4">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-
-    <div class="aview hidden" id="aview-catalog">
-      <section class="panel">
-        <h2>কুপন ও প্রোমো কোড</h2>
-        <form id="couponForm" class="formgrid" style="margin-bottom:14px">
-          <label class="field">কুপন কোড<input name="code" placeholder="EID20" required></label>
-          <label class="field">ধরন
-            <select name="type"><option value="PERCENT">PERCENT (%)</option><option value="FIXED">FIXED (৳)</option></select>
-          </label>
-          <label class="field">মান (% বা টাকা)<input name="value" type="number" min="1" required></label>
-          <label class="field">ন্যূনতম অর্ডার (৳)<input name="min_order_bdt" type="number" min="0" value="0"></label>
-          <label class="field">সর্বোচ্চ ব্যবহার (ঐচ্ছিক)<input name="max_uses" type="number" min="1" step="1" placeholder="অসীম"></label>
-          <label class="field">মেয়াদোত্তীর্ণের তারিখ (ঐচ্ছিক)<input name="expires_at" type="date"></label>
-          <button class="btn wide">নতুন কুপন তৈরি করুন</button>
-        </form>
-        <div id="couponAdminMsg" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>কোড</th><th>ধরন</th><th>মান</th><th>ব্যবহার</th><th>মেয়াদ</th><th>অবস্থা</th><th>টগল</th></tr></thead>
-            <tbody id="couponRows"><tr><td colspan="7">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <h2>ক্যাটাগরি ও ব্র্যান্ড যোগ করুন</h2>
-        <div class="formgrid">
-          <form id="categoryForm" class="formgrid" style="border:1px solid var(--line);padding:14px;border-radius:4px">
-            <h3 style="margin-bottom:4px" class="wide">নতুন ক্যাটাগরি</h3>
-            <label class="field">বাংলা নাম<input name="name_bn" required></label>
-            <label class="field">English Name<input name="name_en" required></label>
-            <button class="btn wide">ক্যাটাগরি যোগ করুন</button>
-          </form>
-          <form id="brandForm" class="formgrid" style="border:1px solid var(--line);padding:14px;border-radius:4px">
-            <h3 style="margin-bottom:4px" class="wide">নতুন ব্র্যান্ড</h3>
-            <label class="field wide">ব্র্যান্ডের নাম<input name="name" required></label>
-            <button class="btn wide">ব্র্যান্ড যোগ করুন</button>
-          </form>
-        </div>
-        <div id="catBrandMsg" class="notice hidden"></div>
-        <div id="editCategoryBox" class="notice hidden">
-          <b>ক্যাটাগরি সম্পাদনা (<span id="editCatSlugLbl"></span>)</b>
-          <form id="editCategoryForm" class="formgrid" style="margin-top:8px">
-            <input type="hidden" name="slug">
-            <label class="field">বাংলা নাম<input name="name_bn" maxlength="80" required></label>
-            <label class="field">English Name<input name="name_en" maxlength="80" required></label>
-            <div style="display:flex;gap:8px" class="wide">
-              <button type="submit" class="btn">পরিবর্তন সংরক্ষণ</button>
-              <button type="button" id="cancelEditCatBtn" class="soft">বাতিল</button>
+            <div class="chart-wrap" id="salesChartBox">
+              <p class="muted" style="text-align:center">বিক্রয়ের গ্রাফ লোড হচ্ছে…</p>
             </div>
-          </form>
-        </div>
-        <div id="editBrandBox" class="notice hidden">
-          <b>ব্র্যান্ড সম্পাদনা (<span id="editBrandSlugLbl"></span>)</b>
-          <form id="editBrandForm" class="formgrid" style="margin-top:8px">
-            <input type="hidden" name="slug">
-            <label class="field wide">ব্র্যান্ডের নাম<input name="name" maxlength="80" required></label>
-            <div style="display:flex;gap:8px" class="wide">
-              <button type="submit" class="btn">পরিবর্তন সংরক্ষণ</button>
-              <button type="button" id="cancelEditBrandBtn" class="soft">বাতিল</button>
+            <div class="chart-tooltip" id="salesChartSummary"></div>
+          </article>
+
+          <article class="dash-card" id="recentOrdersCard">
+            <div class="dash-card-head">
+              <h2>Recent Orders</h2>
+              <button type="button" id="viewAllOrdersBtn" class="soft" style="padding:4px 10px;font-size:12px;color:var(--accent)">View all →</button>
             </div>
+            <div class="tablewrap" style="flex:1">
+              <table id="recentOrdersTable" style="min-width:420px">
+                <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="recentOrdersRows"><tr><td colspan="5" class="muted" style="text-align:center">লোড হচ্ছে…</td></tr></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel" id="secSellers">
+          <div class="toolbar">
+            <h2>বিক্রেতা আবেদন ও স্টোর</h2>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="sellerStatusFilter" style="width:auto">
+                <option value="PENDING">অপেক্ষমাণ (PENDING)</option>
+                <option value="APPROVED">অনুমোদিত (APPROVED)</option>
+                <option value="SUSPENDED">স্থগিত (SUSPENDED)</option>
+                <option value="REJECTED">প্রত্যাখ্যাত (REJECTED)</option>
+              </select>
+            </div>
+          </div>
+          <div id="sellerMsg" class="notice hidden"></div>
+          <div id="sellerDetailBox" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>দোকান</th><th>মালিক</th><th>ফোন</th><th>কমিশন</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="sellerRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="secPendingProds">
+          <h2>অনুমোদনের অপেক্ষায় পণ্য</h2>
+          <div id="msg" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>ছবি</th><th>পণ্য</th><th>বিক্রেতা</th><th>ক্যাটাগরি</th><th>দাম</th><th>স্টক</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="pendingRows"><tr><td colspan="7">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="secAllProds">
+          <div class="toolbar">
+            <h2>সব পণ্যের তালিকা ও মডারেশন</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="adminProdStatus" style="width:auto">
+                <option value="">সব অবস্থা</option>
+                <option value="ACTIVE">সক্রিয় (ACTIVE)</option>
+                <option value="PENDING_REVIEW">অপেক্ষমাণ (PENDING_REVIEW)</option>
+                <option value="SUSPENDED">স্থগিত (SUSPENDED)</option>
+                <option value="REJECTED">প্রত্যাখ্যাত (REJECTED)</option>
+              </select>
+              <input id="adminProdSearch" placeholder="পণ্যের নাম খুঁজুন…" style="width:190px">
+              <button id="refreshAdminProds" type="button" class="soft">রিফ্রেশ</button>
+            </div>
+          </div>
+          <div id="allProdMsg" class="notice hidden"></div>
+          <div id="adminEditProductBox" class="notice hidden" data-testid="admin-edit-product-box">
+            <div class="toolbar"><b>পণ্য সম্পাদনা (Admin Edit)</b><button type="button" id="cancelAdminProdEdit" class="soft" style="padding:4px 10px">বন্ধ</button></div>
+            <form id="adminEditProductForm" class="formgrid" style="margin-top:10px">
+              <input type="hidden" name="id">
+              <label class="field">বাংলা নাম<input name="name_bn" maxlength="160" required></label>
+              <label class="field">English Name<input name="name_en" maxlength="160" required></label>
+              <label class="field">ক্যাটাগরি<select name="category_slug" id="adminEditCat" required></select></label>
+              <label class="field">ব্র্যান্ড<select name="brand_slug" id="adminEditBrand"><option value="">কোনোটি নয়</option></select></label>
+              <label class="field">দাম (৳)<input name="price_bdt" type="number" min="0.01" step="0.01" required></label>
+              <label class="field">ডিসকাউন্ট দাম (৳, ঐচ্ছিক)<input name="discount_price_bdt" type="number" min="0.01" step="0.01"></label>
+              <label class="field">স্টক<input name="stock" type="number" min="0" max="1000000" step="1" required></label>
+              <label class="field">SKU<input name="sku" maxlength="40"></label>
+              <label class="field wide">ছবির URL (HTTPS বা বর্তমান পাথ)<input name="image_url" maxlength="500"></label>
+              <label class="field wide">বিবরণ<textarea name="description" rows="2" maxlength="5000"></textarea></label>
+              <div style="display:flex;gap:8px" class="wide">
+                <button type="submit" class="btn">পরিবর্তন সংরক্ষণ</button>
+                <button type="button" id="cancelAdminProdEdit2" class="soft">বাতিল</button>
+              </div>
+            </form>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>ছবি</th><th>পণ্য</th><th>বিক্রেতা</th><th>দাম</th><th>স্টক আপডেট</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="allProductRows"><tr><td colspan="7">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="secOrders">
+          <div class="toolbar">
+            <h2>সাম্প্রতিক অর্ডারসমূহ</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="orderStatusFilter" style="width:auto">
+                <option value="">সব অবস্থা</option>
+                <option value="CONFIRMED">CONFIRMED</option>
+                <option value="PROCESSING">PROCESSING</option>
+                <option value="SHIPPED">SHIPPED</option>
+                <option value="DELIVERED">DELIVERED</option>
+                <option value="CANCELLED">CANCELLED</option>
+                <option value="AWAITING_PAYMENT">AWAITING_PAYMENT</option>
+              </select>
+              <input id="orderSearchInput" placeholder="অর্ডার বা ফোন খুঁজুন…" style="width:210px">
+              <button id="refreshOrders" type="button" class="btn">অর্ডার রিফ্রেশ</button>
+            </div>
+          </div>
+          <div id="orderMsg" class="notice hidden"></div>
+          <div id="orderDetailBox" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table style="min-width:880px">
+              <thead><tr><th>অর্ডার / গ্রাহক</th><th>ডেলিভারি</th><th>পণ্য</th><th>মোট</th><th>অবস্থা</th><th>আপডেট</th></tr></thead>
+              <tbody id="orderRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="aview hidden" id="aview-customers">
+        <section class="panel">
+          <div class="toolbar">
+            <div>
+              <h2>কাস্টমার ম্যানেজমেন্ট</h2>
+              <p class="muted" style="margin:0">গ্রাহকদের প্রোফাইল, অর্ডার ইতিহাস এবং অ্যাকাউন্ট স্ট্যাটাস পরিচালনা করুন।</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="custSearchInput" placeholder="নাম, মোবাইল বা ইমেইল…" style="width:220px">
+              <button id="refreshCustomers" type="button" class="btn">খুঁজুন</button>
+            </div>
+          </div>
+          <div id="custMsg" class="notice hidden"></div>
+          <div id="custDetailBox" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>নাম</th><th>মোবাইল</th><th>ইমেইল</th><th>অর্ডার</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="customerRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="aview hidden" id="aview-inventory">
+        <section class="panel">
+          <div class="toolbar">
+            <div>
+              <h2>Inventory Approval Center</h2>
+              <p class="muted" style="margin:0">বিক্রেতার স্টক পরিবর্তনের অনুরোধ যাচাই করে অনুমোদন বা প্রত্যাখ্যান করুন।</p>
+            </div>
+            <button id="refreshInventoryAdmin" type="button" class="btn">রিফ্রেশ</button>
+          </div>
+          <div class="notice" id="adminInventorySummary">Inventory report লোড হচ্ছে…</div>
+          <div class="toolbar">
+            <h3>অনুমোদনের অপেক্ষায়</h3>
+            <label style="display:flex;gap:8px;align-items:center;font-size:13px">সিদ্ধান্তের নোট:
+              <input id="inventoryDecisionNote" value="Verified stock count" style="width:240px">
+            </label>
+          </div>
+          <div id="inventoryMsg" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>বিক্রেতা</th><th>পণ্য</th><th>বর্তমান অনুরোধ</th><th>কারণ</th><th>সময়</th><th>সিদ্ধান্ত</th></tr></thead>
+              <tbody id="inventoryApprovalRows"><tr><td colspan="6">লোড হচ্ছে…</td></tr></tbody>
+            </table>
+          </div>
+          <h3 style="margin-top:18px">Low-stock alerts (৫ বা কম)</h3>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>পণ্য</th><th>বিক্রেতা</th><th>স্টক</th></tr></thead>
+              <tbody id="adminLowStockRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="aview hidden" id="aview-finance">
+        <section class="panel">
+          <div class="toolbar">
+            <h2 data-i18n="secFin">আর্থিক সারসংক্ষেপ ও রিপোর্ট</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select id="repSeller" aria-label="বিক্রেতা নির্বাচন" style="width:auto"><option value="">সব বিক্রেতা (Global)</option></select>
+              <input id="repFrom" type="date" style="width:auto">
+              <input id="repTo" type="date" style="width:auto">
+              <button type="button" id="loadFinanceBtn" class="btn">রিপোর্ট দেখুন</button>
+              <button type="button" id="exportCsvBtn" class="soft">CSV ডাউনলোড</button>
+            </div>
+          </div>
+          <div id="financeSummaryBox" class="notice">আর্থিক তথ্য লোড হচ্ছে…</div>
+          <div id="periodReportBox" class="notice" style="margin-top:8px">সময়সীমা ভিত্তিক রিপোর্ট লোড হচ্ছে…</div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>তারিখ</th><th>অর্ডার সংখ্যা</th><th>গ্রস বিক্রি</th></tr></thead>
+              <tbody id="financeReportRows"><tr><td colspan="3">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>পেআউট অনুরোধসমূহ</h2>
+          <div id="payoutAdminMsg" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>দোকান</th><th>পদ্ধতি / অ্যাকাউন্ট</th><th>পরিমাণ</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="adminPayoutRows"><tr><td colspan="5">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>রিফান্ড তালিকা</h2>
+          <div id="refundAdminMsg" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>অর্ডার</th><th>পরিমাণ</th><th>কারণ</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="adminRefundRows"><tr><td colspan="5">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" id="secPayments">
+          <div class="toolbar">
+            <div>
+              <h2>পেমেন্ট ম্যানেজমেন্ট (Payment Management)</h2>
+              <p class="muted" style="margin:0">সকল অর্ডারের COD ও অনলাইন গেটওয়ে পেমেন্ট অবস্থা ও লেনদেন রেফারেন্স।</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select id="payStatusFilter" style="width:auto">
+                <option value="">সব অবস্থা</option>
+                <option value="PAID">PAID</option>
+                <option value="PENDING">PENDING</option>
+                <option value="INITIATED">INITIATED</option>
+                <option value="FAILED">FAILED</option>
+                <option value="CANCELLED">CANCELLED</option>
+                <option value="REFUNDED">REFUNDED</option>
+              </select>
+              <select id="payMethodFilter" style="width:auto">
+                <option value="">সব মাধ্যম</option>
+                <option value="COD">COD</option>
+                <option value="BKASH">bKash</option>
+                <option value="NAGAD">Nagad</option>
+                <option value="ROCKET">Rocket</option>
+                <option value="SSLCOMMERZ">SSLCOMMERZ</option>
+                <option value="CARD">CARD</option>
+              </select>
+              <button type="button" id="refreshPaymentsBtn" class="soft">রিফ্রেশ</button>
+            </div>
+          </div>
+          <div id="paymentAdminMsg" class="notice hidden"></div>
+          <div class="tablewrap" style="margin-top:10px">
+            <table>
+              <thead><tr><th>সময়</th><th>অর্ডার / গ্রাহক</th><th>মাধ্যম</th><th>পরিমাণ</th><th>অবস্থা</th><th>গেটওয়ে রেফ</th></tr></thead>
+              <tbody id="adminPaymentRows"><tr><td colspan="6">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="toolbar">
+            <h2>সাম্প্রতিক আর্থিক লেনদেন (Transactions Ledger)</h2>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="txKindFilter" style="width:auto">
+                <option value="">সব ধরন</option>
+                <option value="COMMISSION">COMMISSION</option>
+                <option value="SELLER_EARNING">SELLER_EARNING</option>
+                <option value="SELLER_REVERSAL">SELLER_REVERSAL</option>
+                <option value="PAYOUT">PAYOUT</option>
+                <option value="REFUND">REFUND</option>
+              </select>
+              <button type="button" id="refreshTxBtn" class="soft">রিফ্রেশ</button>
+            </div>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>সময়</th><th>ধরন</th><th>অর্ডার / রেফ</th><th>পরিমাণ</th></tr></thead>
+              <tbody id="adminTxRows"><tr><td colspan="4">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="aview hidden" id="aview-catalog">
+        <section class="panel">
+          <h2>কুপন ও প্রোমো কোড</h2>
+          <form id="couponForm" class="formgrid" style="margin-bottom:14px">
+            <label class="field">কুপন কোড<input name="code" placeholder="EID20" required></label>
+            <label class="field">ধরন
+              <select name="type"><option value="PERCENT">PERCENT (%)</option><option value="FIXED">FIXED (৳)</option></select>
+            </label>
+            <label class="field">মান (% বা টাকা)<input name="value" type="number" min="1" required></label>
+            <label class="field">ন্যূনতম অর্ডার (৳)<input name="min_order_bdt" type="number" min="0" value="0"></label>
+            <label class="field">সর্বোচ্চ ব্যবহার (ঐচ্ছিক)<input name="max_uses" type="number" min="1" step="1" placeholder="অসীম"></label>
+            <label class="field">মেয়াদোত্তীর্ণের তারিখ (ঐচ্ছিক)<input name="expires_at" type="date"></label>
+            <button class="btn wide">নতুন কুপন তৈরি করুন</button>
           </form>
-        </div>
-        <div class="formgrid" style="margin-top:14px">
-          <div>
-            <h3>বিদ্যমান ক্যাটাগরি</h3>
-            <div class="tablewrap"><table style="min-width:300px"><thead><tr><th>নাম</th><th>Slug</th><th>অ্যাকশন</th></tr></thead><tbody id="adminCatRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody></table></div>
+          <div id="couponAdminMsg" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>কোড</th><th>ধরন</th><th>মান</th><th>ব্যবহার</th><th>মেয়াদ</th><th>অবস্থা</th><th>টগল</th></tr></thead>
+              <tbody id="couponRows"><tr><td colspan="7">লোড হচ্ছে...</td></tr></tbody>
+            </table>
           </div>
-          <div>
-            <h3>বিদ্যমান ব্র্যান্ড</h3>
-            <div class="tablewrap"><table style="min-width:300px"><thead><tr><th>নাম</th><th>Slug</th><th>অ্যাকশন</th></tr></thead><tbody id="adminBrandRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody></table></div>
-          </div>
-        </div>
-      </section>
+        </section>
 
-      <section class="panel">
-        <div class="toolbar">
-          <div>
-            <h2>ক্রেতা রিভিউ মডারেশন (Review Moderation)</h2>
-            <p class="muted" style="margin:0">আপত্তিকর বা স্প্যাম রিভিউ যাচাই করে অপসারণ করুন।</p>
+        <section class="panel">
+          <h2>ক্যাটাগরি ও ব্র্যান্ড যোগ করুন</h2>
+          <div class="formgrid">
+            <form id="categoryForm" class="formgrid" style="border:1px solid var(--line);padding:14px;border-radius:4px">
+              <h3 style="margin-bottom:4px" class="wide">নতুন ক্যাটাগরি</h3>
+              <label class="field">বাংলা নাম<input name="name_bn" required></label>
+              <label class="field">English Name<input name="name_en" required></label>
+              <button class="btn wide">ক্যাটাগরি যোগ করুন</button>
+            </form>
+            <form id="brandForm" class="formgrid" style="border:1px solid var(--line);padding:14px;border-radius:4px">
+              <h3 style="margin-bottom:4px" class="wide">নতুন ব্র্যান্ড</h3>
+              <label class="field wide">ব্র্যান্ডের নাম<input name="name" required></label>
+              <button class="btn wide">ব্র্যান্ড যোগ করুন</button>
+            </form>
           </div>
-          <div style="display:flex;gap:8px">
-            <input id="reviewSearchInput" placeholder="পণ্য, গ্রাহক বা মন্তব্য খুঁজুন…" style="width:220px">
-            <button type="button" id="refreshReviewsBtn" class="soft">রিফ্রেশ</button>
+          <div id="catBrandMsg" class="notice hidden"></div>
+          <div id="editCategoryBox" class="notice hidden">
+            <b>ক্যাটাগরি সম্পাদনা (<span id="editCatSlugLbl"></span>)</b>
+            <form id="editCategoryForm" class="formgrid" style="margin-top:8px">
+              <input type="hidden" name="slug">
+              <label class="field">বাংলা নাম<input name="name_bn" maxlength="80" required></label>
+              <label class="field">English Name<input name="name_en" maxlength="80" required></label>
+              <div style="display:flex;gap:8px" class="wide">
+                <button type="submit" class="btn">পরিবর্তন সংরক্ষণ</button>
+                <button type="button" id="cancelEditCatBtn" class="soft">বাতিল</button>
+              </div>
+            </form>
           </div>
-        </div>
-        <div id="reviewModMsg" class="notice hidden"></div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>সময়</th><th>পণ্য</th><th>গ্রাহক</th><th>রেটিং</th><th>মন্তব্য</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="adminReviewRows"><tr><td colspan="6">লোড হচ্ছে…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
+          <div id="editBrandBox" class="notice hidden">
+            <b>ব্র্যান্ড সম্পাদনা (<span id="editBrandSlugLbl"></span>)</b>
+            <form id="editBrandForm" class="formgrid" style="margin-top:8px">
+              <input type="hidden" name="slug">
+              <label class="field wide">ব্র্যান্ডের নাম<input name="name" maxlength="80" required></label>
+              <div style="display:flex;gap:8px" class="wide">
+                <button type="submit" class="btn">পরিবর্তন সংরক্ষণ</button>
+                <button type="button" id="cancelEditBrandBtn" class="soft">বাতিল</button>
+              </div>
+            </form>
+          </div>
+          <div class="formgrid" style="margin-top:14px">
+            <div>
+              <h3>বিদ্যমান ক্যাটাগরি</h3>
+              <div class="tablewrap"><table style="min-width:300px"><thead><tr><th>নাম</th><th>Slug</th><th>অ্যাকশন</th></tr></thead><tbody id="adminCatRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody></table></div>
+            </div>
+            <div>
+              <h3>বিদ্যমান ব্র্যান্ড</h3>
+              <div class="tablewrap"><table style="min-width:300px"><thead><tr><th>নাম</th><th>Slug</th><th>অ্যাকশন</th></tr></thead><tbody id="adminBrandRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody></table></div>
+            </div>
+          </div>
+        </section>
 
-      <section class="panel">
-        <div class="toolbar">
-          <h2>সাম্প্রতিক অডিট লগ</h2>
-          <div style="display:flex;gap:8px">
-            <input id="auditSearchInput" placeholder="অ্যাকশন, এনটিটি বা আইডি খুঁজুন…" style="width:220px">
-            <button type="button" id="refreshAuditBtn" class="soft">রিফ্রেশ</button>
+        <section class="panel" id="secReviews">
+          <div class="toolbar">
+            <div>
+              <h2>ক্রেতা রিভিউ মডারেশন (Review Moderation)</h2>
+              <p class="muted" style="margin:0">আপত্তিকর বা স্প্যাম রিভিউ যাচাই করে অপসারণ করুন।</p>
+            </div>
+            <div style="display:flex;gap:8px">
+              <input id="reviewSearchInput" placeholder="পণ্য, গ্রাহক বা মন্তব্য খুঁজুন…" style="width:220px">
+              <button type="button" id="refreshReviewsBtn" class="soft">রিফ্রেশ</button>
+            </div>
           </div>
-        </div>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>সময়</th><th>অ্যাকশন</th><th>এনটিটি</th><th>বিস্তারিত</th></tr></thead>
-            <tbody id="auditRows"><tr><td colspan="4">লোড হচ্ছে...</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+          <div id="reviewModMsg" class="notice hidden"></div>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>সময়</th><th>পণ্য</th><th>গ্রাহক</th><th>রেটিং</th><th>মন্তব্য</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="adminReviewRows"><tr><td colspan="6">লোড হচ্ছে…</td></tr></tbody>
+            </table>
+          </div>
+        </section>
 
-    <div class="aview hidden" id="aview-settings">
-      <section class="panel">
-        <div class="toolbar">
-          <div>
-            <h2>স্টোরফ্রন্ট ব্যানার, ডেলিভারি ও প্ল্যাটফর্ম সেটিংস</h2>
-            <p class="muted" style="margin:0">হোমপেজ ব্যানার, ডেলিভারি চার্জ ও ডিফল্ট কমিশন সরাসরি ডেটাবেস থেকে নিয়ন্ত্রণ করুন।</p>
+        <section class="panel" id="secAudit">
+          <div class="toolbar">
+            <h2>সাম্প্রতিক অডিট লগ</h2>
+            <div style="display:flex;gap:8px">
+              <input id="auditSearchInput" placeholder="অ্যাকশন, এনটিটি বা আইডি খুঁজুন…" style="width:220px">
+              <button type="button" id="refreshAuditBtn" class="soft">রিফ্রেশ</button>
+            </div>
           </div>
-          <button type="button" id="refreshSettingsBtn" class="soft">রিফ্রেশ</button>
-        </div>
-        <div id="settingsMsg" class="notice hidden"></div>
-        <form id="storefrontSettingsForm" class="formgrid" style="margin-top:12px">
-          <label class="field wide">শীর্ষ প্রোমো ব্যানার (বাংলা)<input name="promo_banner_bn" maxlength="240" required></label>
-          <label class="field wide">Top Promo Banner (English)<input name="promo_banner_en" maxlength="240" required></label>
-          <label class="field wide">Hero Eyebrow Tag<input name="hero_eyebrow" maxlength="80" required></label>
-          <label class="field">হিরো শিরোনাম (বাংলা)<textarea name="hero_title_bn" rows="2" maxlength="160" required></textarea></label>
-          <label class="field">Hero Title (English)<textarea name="hero_title_en" rows="2" maxlength="160" required></textarea></label>
-          <label class="field">হিরো বিবরণ (বাংলা)<textarea name="hero_subtitle_bn" rows="3" maxlength="400" required></textarea></label>
-          <label class="field">Hero Subtitle (English)<textarea name="hero_subtitle_en" rows="3" maxlength="400" required></textarea></label>
-          <label class="field wide">হিরো ব্যানার ছবি (HTTPS বা /assets/... পাথ)<input name="hero_image_url" maxlength="500" required></label>
-          <label class="field">ঢাকা ডেলিভারি চার্জ (৳)<input name="dhaka_shipping_bdt" type="number" min="0" max="5000" required></label>
-          <label class="field">ঢাকার বাইরে ডেলিভারি চার্জ (৳)<input name="outside_shipping_bdt" type="number" min="0" max="10000" required></label>
-          <label class="field">ফ্রি ডেলিভারি সীমা (৳, ০ = বন্ধ)<input name="free_shipping_over_bdt" type="number" min="0" max="500000" required></label>
-          <label class="field">ডিফল্ট প্ল্যাটফর্ম কমিশন (%)<input name="default_commission_pct" type="number" min="0" max="50" step="0.5" required></label>
-          <button type="submit" class="btn wide">সেটিংস সংরক্ষণ করুন</button>
-        </form>
-      </section>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>সময়</th><th>অ্যাকশন</th><th>এনটিটি</th><th>বিস্তারিত</th></tr></thead>
+              <tbody id="auditRows"><tr><td colspan="4">লোড হচ্ছে...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
 
-      <section class="panel" id="rolesPanel">
-        <div class="toolbar">
-          <div>
-            <h2>রোল ও পারমিশন ম্যানেজমেন্ট (Roles &amp; Admin Access)</h2>
-            <p class="muted" style="margin:0">প্ল্যাটফর্মের RBAC রোল নীতিমালা ও অ্যাডমিন অ্যাকাউন্ট নিয়ন্ত্রণ করুন।</p>
+      <div class="aview hidden" id="aview-settings">
+        <section class="panel">
+          <div class="toolbar">
+            <div>
+              <h2>স্টোরফ্রন্ট ব্যানার, ডেলিভারি ও প্ল্যাটফর্ম সেটিংস</h2>
+              <p class="muted" style="margin:0">হোমপেজ ব্যানার, ডেলিভারি চার্জ ও ডিফল্ট কমিশন সরাসরি ডেটাবেস থেকে নিয়ন্ত্রণ করুন।</p>
+            </div>
+            <button type="button" id="refreshSettingsBtn" class="soft">রিফ্রেশ</button>
           </div>
-          <button type="button" id="refreshRolesBtn" class="soft">রিফ্রেশ</button>
-        </div>
-        <div id="rolesMsg" class="notice hidden"></div>
-        <h3 style="margin-top:14px">RBAC রোল ও পারমিশন ম্যাট্রিক্স</h3>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>রোল</th><th>ব্যবহারকারী (সক্রিয় / স্থগিত)</th><th>অনুমোদিত পারমিশন</th></tr></thead>
-            <tbody id="adminRoleMatrixRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody>
-          </table>
-        </div>
-        <h3 style="margin-top:18px">অ্যাডমিন অ্যাকাউন্টসমূহ</h3>
-        <div class="tablewrap">
-          <table>
-            <thead><tr><th>নাম</th><th>মোবাইল</th><th>ইমেইল</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
-            <tbody id="adminStaffRows"><tr><td colspan="5">লোড হচ্ছে…</td></tr></tbody>
-          </table>
-        </div>
-        <h3 style="margin-top:18px">নতুন অ্যাডমিন অ্যাকাউন্ট তৈরি করুন</h3>
-        <form id="createAdminForm" class="formgrid">
-          <label class="field">নাম<input name="name" maxlength="100" required placeholder="অ্যাডমিনের পূর্ণ নাম"></label>
-          <label class="field">মোবাইল নম্বর<input name="phone" inputmode="numeric" required placeholder="01XXXXXXXXX"></label>
-          <label class="field">ইমেইল (ঐচ্ছিক)<input name="email" type="email" maxlength="160" placeholder="admin@haat.bd"></label>
-          <label class="field">পাসওয়ার্ড<input name="password" type="password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর (অক্ষর + সংখ্যা)"></label>
-          <button type="submit" class="btn wide">নতুন অ্যাডমিন যুক্ত করুন</button>
-        </form>
-      </section>
-    </div>
-  </section>
-</main>
+          <div id="settingsMsg" class="notice hidden"></div>
+          <form id="storefrontSettingsForm" class="formgrid" style="margin-top:12px">
+            <label class="field wide">শীর্ষ প্রোমো ব্যানার (বাংলা)<input name="promo_banner_bn" maxlength="240" required></label>
+            <label class="field wide">Top Promo Banner (English)<input name="promo_banner_en" maxlength="240" required></label>
+            <label class="field wide">Hero Eyebrow Tag<input name="hero_eyebrow" maxlength="80" required></label>
+            <label class="field">হিরো শিরোনাম (বাংলা)<textarea name="hero_title_bn" rows="2" maxlength="160" required></textarea></label>
+            <label class="field">Hero Title (English)<textarea name="hero_title_en" rows="2" maxlength="160" required></textarea></label>
+            <label class="field">হিরো বিবরণ (বাংলা)<textarea name="hero_subtitle_bn" rows="3" maxlength="400" required></textarea></label>
+            <label class="field">Hero Subtitle (English)<textarea name="hero_subtitle_en" rows="3" maxlength="400" required></textarea></label>
+            <label class="field wide">হিরো ব্যানার ছবি (HTTPS বা /assets/... পাথ)<input name="hero_image_url" maxlength="500" required></label>
+            <label class="field">ঢাকা ডেলিভারি চার্জ (৳)<input name="dhaka_shipping_bdt" type="number" min="0" max="5000" required></label>
+            <label class="field">ঢাকার বাইরে ডেলিভারি চার্জ (৳)<input name="outside_shipping_bdt" type="number" min="0" max="10000" required></label>
+            <label class="field">ফ্রি ডেলিভারি সীমা (৳, ০ = বন্ধ)<input name="free_shipping_over_bdt" type="number" min="0" max="500000" required></label>
+            <label class="field">ডিফল্ট প্ল্যাটফর্ম কমিশন (%)<input name="default_commission_pct" type="number" min="0" max="50" step="0.5" required></label>
+            <button type="submit" class="btn wide">সেটিংস সংরক্ষণ করুন</button>
+          </form>
+        </section>
+
+        <section class="panel" id="rolesPanel">
+          <div class="toolbar">
+            <div>
+              <h2>রোল ও পারমিশন ম্যানেজমেন্ট (Roles &amp; Admin Access)</h2>
+              <p class="muted" style="margin:0">প্ল্যাটফর্মের RBAC রোল নীতিমালা ও অ্যাডমিন অ্যাকাউন্ট নিয়ন্ত্রণ করুন।</p>
+            </div>
+            <button type="button" id="refreshRolesBtn" class="soft">রিফ্রেশ</button>
+          </div>
+          <div id="rolesMsg" class="notice hidden"></div>
+          <h3 style="margin-top:14px">RBAC রোল ও পারমিশন ম্যাট্রিক্স</h3>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>রোল</th><th>ব্যবহারকারী (সক্রিয় / স্থগিত)</th><th>অনুমোদিত পারমিশন</th></tr></thead>
+              <tbody id="adminRoleMatrixRows"><tr><td colspan="3">লোড হচ্ছে…</td></tr></tbody>
+            </table>
+          </div>
+          <h3 style="margin-top:18px">অ্যাডমিন অ্যাকাউন্টসমূহ</h3>
+          <div class="tablewrap">
+            <table>
+              <thead><tr><th>নাম</th><th>মোবাইল</th><th>ইমেইল</th><th>অবস্থা</th><th>অ্যাকশন</th></tr></thead>
+              <tbody id="adminStaffRows"><tr><td colspan="5">লোড হচ্ছে…</td></tr></tbody>
+            </table>
+          </div>
+          <h3 style="margin-top:18px">নতুন অ্যাডমিন অ্যাকাউন্ট তৈরি করুন</h3>
+          <form id="createAdminForm" class="formgrid">
+            <label class="field">নাম<input name="name" maxlength="100" required placeholder="অ্যাডমিনের পূর্ণ নাম"></label>
+            <label class="field">মোবাইল নম্বর<input name="phone" inputmode="numeric" required placeholder="01XXXXXXXXX"></label>
+            <label class="field">ইমেইল (ঐচ্ছিক)<input name="email" type="email" maxlength="160" placeholder="admin@haat.bd"></label>
+            <label class="field">পাসওয়ার্ড<input name="password" type="password" minlength="8" required placeholder="কমপক্ষে ৮ অক্ষর (অক্ষর + সংখ্যা)"></label>
+            <button type="submit" class="btn wide">নতুন অ্যাডমিন যুক্ত করুন</button>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
 
 <script src="./api-config.js"></script>
 <script>
@@ -574,15 +758,16 @@ const apiOrigin=String(window.HAAT_API_BASE||'').replace(/\/+$/,'');
 const api=apiOrigin+'/api/v1';
 async function checkApiStatus(){
   const el=document.querySelector('#apiStatus');
+  const sh=document.querySelector('#apiStatusShell');
   try{
     const r=await fetch(apiOrigin+'/health',{headers:{accept:'application/json'},signal:AbortSignal.timeout(8000)});
     const d=await r.json();
     if(!r.ok||!d.ok||d.db!=='ok')throw Error('API বা ডেটাবেস প্রস্তুত নয়');
-    el.textContent='লাইভ API সংযুক্ত · ডেটাবেস ঠিক আছে';
-    el.style.border='1px solid #8eb79a';
+    if(el){el.textContent='লাইভ API সংযুক্ত · ডেটাবেস ঠিক আছে';el.style.border='1px solid #8eb79a'}
+    if(sh){sh.textContent='🟢 API Connected';sh.style.color='#2B5D3E'}
   }catch{
-    el.textContent='লাইভ API এখনো সংযুক্ত নয়। এই প্যানেলের লগইন, পণ্য ও অর্ডার চালু করতে Backend deployment প্রয়োজন।';
-    el.style.border='1px solid #d5a06b';
+    if(el){el.textContent='লাইভ API এখনো সংযুক্ত নয়। এই প্যানেলের লগইন, পণ্য ও অর্ডার চালু করতে Backend deployment প্রয়োজন।';el.style.border='1px solid #d5a06b'}
+    if(sh){sh.textContent='🟠 API Offline';sh.style.color='#8F3426'}
   }
 }
 checkApiStatus();
@@ -598,23 +783,130 @@ async function call(path,options={}){
 function showNotice(el,msg,type=''){el.textContent=msg;el.className='notice '+type;el.classList.remove('hidden')}
 function notify(e){showNotice($('#msg'),e.message||String(e),e.message?'err':'ok')}
 
+function closeSidebar(){
+  $('#adminSidebar')?.classList.remove('open');
+  $('#adminSideBackdrop')?.classList.remove('open');
+}
+$('#adminMenuBtn')?.addEventListener('click',()=>{
+  $('#adminSidebar')?.classList.add('open');
+  $('#adminSideBackdrop')?.classList.add('open');
+});
+$('#adminSideClose')?.addEventListener('click',closeSidebar);
+$('#adminSideBackdrop')?.addEventListener('click',closeSidebar);
+
+function switchAdminTab(tab,jumpId){
+  document.querySelectorAll('[data-atab]').forEach(x=>x.classList.toggle('active',x.dataset.atab===tab));
+  document.querySelectorAll('[data-side-tab]').forEach(x=>{
+    const match=x.dataset.sideTab===tab&&(!jumpId||x.dataset.jump===jumpId||(tab==='operations'&&jumpId==='dashTop'&&x.dataset.jump==='dashTop')||(!x.dataset.jump&&!jumpId));
+    x.classList.toggle('active',Boolean(match));
+  });
+  document.querySelectorAll('.aview').forEach(v=>v.classList.toggle('hidden',v.id!=='aview-'+tab));
+  let p=Promise.resolve();
+  if(tab==='customers')p=loadCustomers().catch(notify);
+  if(tab==='inventory')p=loadInventoryAdmin().catch(notify);
+  if(tab==='finance')p=loadFinanceAdmin().catch(notify);
+  if(tab==='catalog')p=loadCatalogAdmin().catch(notify);
+  if(tab==='settings')p=loadSettingsAdmin().catch(e=>showNotice($('#settingsMsg'),e.message,'err'));
+  if(jumpId){
+    p.finally(()=>{
+      const t=document.getElementById(jumpId);
+      if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  }
+}
+
 $('#adminTabs').onclick=e=>{
   const b=e.target.closest('[data-atab]');if(!b)return;
-  const tab=b.dataset.atab;
-  document.querySelectorAll('[data-atab]').forEach(x=>x.classList.toggle('active',x.dataset.atab===tab));
-  document.querySelectorAll('.aview').forEach(v=>v.classList.toggle('hidden',v.id!=='aview-'+tab));
-  if(tab==='customers')loadCustomers().catch(notify);
-  if(tab==='inventory')loadInventoryAdmin().catch(notify);
-  if(tab==='finance')loadFinanceAdmin().catch(notify);
-  if(tab==='catalog')loadCatalogAdmin().catch(notify);
-  if(tab==='settings')loadSettingsAdmin().catch(e=>showNotice($('#settingsMsg'),e.message,'err'));
+  switchAdminTab(b.dataset.atab);
+};
+document.querySelector('.side-nav').onclick=e=>{
+  const b=e.target.closest('[data-side-tab]');if(!b)return;
+  closeSidebar();
+  switchAdminTab(b.dataset.sideTab,b.dataset.jump||'');
 };
 
 function show(){
   $('#login').classList.toggle('hidden',!!token);
+  $('#guestHeader').classList.toggle('hidden',!!token);
   $('#console').classList.toggle('hidden',!token);
   if(token)load().catch(notify);
 }
+
+function renderSalesChart(rows,from,to){
+  const box=$('#salesChartBox');
+  const badge=$('#salesChartBadge');
+  const summary=$('#salesChartSummary');
+  if(!box)return;
+  const data=(rows||[]).slice().sort((a,b)=>String(a.day).localeCompare(String(b.day)));
+  const totalGross=data.reduce((s,r)=>s+Number(r.gross_bdt||0),0);
+  const totalOrds=data.reduce((s,r)=>s+Number(r.orders||0),0);
+  if(badge)badge.textContent=money(totalGross)+' · '+totalOrds+' orders';
+  if(summary)summary.innerHTML='<span>Period: <b>'+esc(from)+' → '+esc(to)+'</b></span><span>Peak Day: <b class="num">'+(data.length?esc(data.reduce((best,c)=>Number(c.gross_bdt||0)>Number(best.gross_bdt||0)?c:best,data[0]).day):'—')+'</b></span>';
+  if(!data.length){
+    box.innerHTML='<svg viewBox="0 0 640 190" style="width:100%;height:190px;display:block" role="img" aria-label="No sales in period"><line x1="42" y1="30" x2="620" y2="30" stroke="#EFECE4" stroke-width="1"/><line x1="42" y1="75" x2="620" y2="75" stroke="#EFECE4" stroke-width="1"/><line x1="42" y1="120" x2="620" y2="120" stroke="#EFECE4" stroke-width="1"/><line x1="42" y1="160" x2="620" y2="160" stroke="#E3DDD1" stroke-width="1.2"/><text x="330" y="96" text-anchor="middle" fill="#646058" font-size="13">নির্বাচিত সময়সীমায় কোনো বিক্রয়ের ডেটা নেই।</text><text x="48" y="178" fill="#646058" font-size="11">'+esc(from.slice(5))+'</text><text x="612" y="178" text-anchor="end" fill="#646058" font-size="11">'+esc(to.slice(5))+'</text></svg>';
+    return;
+  }
+  const W=640,H=190,padL=54,padR=16,padT=18,padB=30;
+  const maxVal=Math.max(1,...data.map(d=>Number(d.gross_bdt||0)));
+  const chartW=W-padL-padR,chartH=H-padT-padB;
+  const pts=data.map((d,i)=>{
+    const x=data.length===1?(padL+chartW/2):(padL+(i*(chartW/(data.length-1))));
+    const y=padT+chartH-((Number(d.gross_bdt||0)/maxVal)*chartH);
+    return {x,y,d};
+  });
+  const linePath=pts.map((p,i)=>(i===0?'M':'L')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
+  const areaPath=pts.length>1?(linePath+' L'+pts[pts.length-1].x.toFixed(1)+','+(padT+chartH)+' L'+pts[0].x.toFixed(1)+','+(padT+chartH)+' Z'):'';
+  const barW=Math.max(6,Math.min(26,(chartW/Math.max(data.length,4))*0.55));
+  const grid=[0,0.5,1].map(frac=>{
+    const y=padT+chartH-(frac*chartH);
+    const val=Math.round(maxVal*frac);
+    return '<line x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(W-padR)+'" y2="'+y.toFixed(1)+'" stroke="#EFECE4" stroke-width="1"/><text x="'+(padL-8)+'" y="'+(y+4).toFixed(1)+'" text-anchor="end" fill="#646058" font-size="10.5">৳'+val.toLocaleString('en-BD')+'</text>';
+  }).join('');
+  const bars=pts.map(p=>{
+    const bh=Math.max(3,(padT+chartH)-p.y);
+    return '<rect x="'+(p.x-barW/2).toFixed(1)+'" y="'+p.y.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="3" fill="#C8A96A" fill-opacity="0.32"><title>'+esc(p.d.day)+': '+money(p.d.gross_bdt)+' ('+Number(p.d.orders||0)+' orders)</title></rect><circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="4" fill="#9B7B43" stroke="#FFFFFF" stroke-width="1.5"><title>'+esc(p.d.day)+': '+money(p.d.gross_bdt)+' ('+Number(p.d.orders||0)+' orders)</title></circle>';
+  }).join('');
+  const firstLbl=pts[0].d.day.slice(5),midLbl=pts[Math.floor(pts.length/2)].d.day.slice(5),lastLbl=pts[pts.length-1].d.day.slice(5);
+  box.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:190px;display:block" role="img" aria-label="Sales chart">'+grid+(areaPath?'<path d="'+areaPath+'" fill="#C8A96A" fill-opacity="0.16"/>':'')+(pts.length>1?'<path d="'+linePath+'" fill="none" stroke="#9B7B43" stroke-width="2.4" stroke-linejoin="round"/>':'')+bars+'<text x="'+padL+'" y="'+(H-8)+'" fill="#646058" font-size="11">'+esc(firstLbl)+'</text>'+(pts.length>2?'<text x="'+(W/2)+'" y="'+(H-8)+'" text-anchor="middle" fill="#646058" font-size="11">'+esc(midLbl)+'</text>':'')+'<text x="'+(W-padR)+'" y="'+(H-8)+'" text-anchor="end" fill="#646058" font-size="11">'+esc(lastLbl)+'</text></svg>';
+}
+
+async function loadOverviewAnalytics(){
+  const today=new Date(Date.now()+6*3600000).toISOString().slice(0,10);
+  const thirtyAgo=new Date(Date.now()+6*3600000-29*86400000).toISOString().slice(0,10);
+  if($('#dashFrom')&&!$('#dashFrom').value)$('#dashFrom').value=thirtyAgo;
+  if($('#dashTo')&&!$('#dashTo').value)$('#dashTo').value=today;
+  const from=$('#dashFrom')?.value||thirtyAgo,to=$('#dashTo')?.value||today;
+  const lbl=$('#dashPeriodLabel');
+  if(lbl)lbl.textContent='Period: '+from+' — '+to;
+  const [repRes,allOrdsRes]=await Promise.all([
+    call('/admin/finance/report?from='+encodeURIComponent(from)+'&to='+encodeURIComponent(to)).catch(()=>({data:[]})),
+    call('/admin/orders').catch(()=>({data:[]}))
+  ]);
+  renderSalesChart(repRes.data||[],from,to);
+  const ords=allOrdsRes.data||[];
+  const cnt=s=>ords.filter(o=>o.status===s).length;
+  if($('#pipePending'))$('#pipePending').textContent=cnt('AWAITING_PAYMENT');
+  if($('#pipeConfirmed'))$('#pipeConfirmed').textContent=cnt('CONFIRMED');
+  if($('#pipeTransit'))$('#pipeTransit').textContent=cnt('PROCESSING')+cnt('SHIPPED');
+  if($('#pipeDelivered'))$('#pipeDelivered').textContent=cnt('DELIVERED');
+  if($('#pipeCancelled'))$('#pipeCancelled').textContent=cnt('CANCELLED');
+  if($('#recentOrdersRows')){
+    $('#recentOrdersRows').innerHTML=ords.slice(0,5).map(o=>'<tr class="recent-row-btn" data-recent-ord="'+esc(o.id)+'"><td class="num"><b>'+esc(o.orderNumber)+'</b></td><td>'+esc(o.customer?.name||o.delivery?.name||'—')+'</td><td class="num">'+money(o.total_bdt)+'</td><td><span class="status">'+esc(o.status)+'</span></td><td class="num muted">'+esc((o.created_at||'').slice(0,10))+'</td></tr>').join('')||'<tr><td colspan="5" class="muted" style="text-align:center">এখনো কোনো অর্ডার নেই।</td></tr>';
+  }
+}
+
+$('#dashFilterBtn')?.addEventListener('click',()=>loadOverviewAnalytics().catch(notify));
+$('#viewAllOrdersBtn')?.addEventListener('click',()=>$('#secOrders')?.scrollIntoView({behavior:'smooth',block:'start'}));
+$('#orderPipelineStats')?.addEventListener('click',e=>{
+  const c=e.target.closest('[data-pipe-status]');if(!c)return;
+  const st=c.dataset.pipeStatus;
+  if($('#orderStatusFilter'))$('#orderStatusFilter').value=st;
+  loadOrders().then(()=>$('#secOrders')?.scrollIntoView({behavior:'smooth',block:'start'})).catch(notify);
+});
+$('#recentOrdersRows')?.addEventListener('click',e=>{
+  const r=e.target.closest('[data-recent-ord]');if(!r)return;
+  openAdminOrderDetail(r.dataset.recentOrd).then(()=>$('#secOrders')?.scrollIntoView({behavior:'smooth',block:'start'})).catch(notify);
+});
 
 async function loadOrders(){
   const qTerm=$('#orderSearchInput').value.trim();
@@ -640,6 +932,8 @@ async function loadDashboard(){
     Number(d.pending_payouts||0).toLocaleString('en-BD')
   ];
   $('#dashboardStats').querySelectorAll('.stat b').forEach((el,i)=>el.textContent=values[i]);
+  if($('#sidePendSellers'))$('#sidePendSellers').textContent=Number(d.pending_seller_applications||0);
+  if($('#sidePendProds'))$('#sidePendProds').textContent=Number(d.pending_product_approvals||0);
 }
 
 async function loadSellers(){
@@ -670,12 +964,12 @@ async function loadAllProducts(){
     const modBtn=p.status==='ACTIVE'
       ?'<button type="button" class="reject" data-prod-act="suspend" data-pid="'+esc(p.id)+'">স্থগিত</button>'
       :(p.status==='SUSPENDED'?'<button type="button" class="approve" data-prod-act="unsuspend" data-pid="'+esc(p.id)+'">পুনরায় চালু</button>':'');
-    return '<tr><td>'+(p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy" style="width:42px;height:42px;object-fit:cover;border-radius:4px">':'—')+'</td><td><b>'+esc(p.name_bn)+'</b><br><small class="muted">'+esc(p.name_en)+'</small></td><td>'+esc(p.seller_name||'—')+'</td><td class="num">'+money(p.sale_price_bdt??p.price_bdt)+'</td><td><div style="display:flex;gap:4px;align-items:center"><input type="number" min="0" max="1000000" value="'+Number(p.stock||0)+'" data-stock-input="'+esc(p.id)+'" style="width:76px;padding:5px 7px"><button type="button" class="soft" data-stock-save="'+esc(p.id)+'" style="padding:5px 8px;font-size:12px">সেট</button></div></td><td><span class="status">'+esc(p.status)+'</span></td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="soft" data-prod-edit="'+esc(p.id)+'">সম্পাদনা</button>'+modBtn+' <button type="button" class="reject" data-prod-del="'+esc(p.id)+'">আর্কাইভ</button></div></td></tr>';
+    return '<tr><td>'+(p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:4px">':'—')+'</td><td><b>'+esc(p.name_bn)+'</b><br><small class="muted">'+esc(p.name_en||'')+'</small></td><td>'+esc(p.seller_name||'—')+'</td><td class="num">'+money(p.discount_price_bdt||p.price_bdt)+'</td><td><div style="display:flex;gap:4px;align-items:center"><input type="number" min="0" value="'+Number(p.stock||0)+'" data-stock-input="'+esc(p.id)+'" style="width:72px;padding:5px 7px"><button type="button" class="soft" data-stock-save="'+esc(p.id)+'" style="padding:5px 8px;font-size:12px">সেট</button></div></td><td><span class="status">'+esc(p.status)+'</span></td><td><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="soft" data-prod-edit="'+esc(p.id)+'">সম্পাদনা</button>'+modBtn+' <button type="button" class="reject" data-prod-del="'+esc(p.id)+'">আর্কাইভ</button></div></td></tr>';
   }).join('')||'<tr><td colspan="7">কোনো পণ্য পাওয়া যায়নি।</td></tr>';
 }
 
 async function load(){
-  await Promise.all([loadOrders(),loadDashboard(),loadSellers(),loadAllProducts()]);
+  await Promise.all([loadOrders(),loadDashboard(),loadSellers(),loadAllProducts(),loadOverviewAnalytics()]);
   try{await loadInventoryAdmin()}catch(error){$('#adminInventorySummary').textContent='Inventory service এখনো সংযুক্ত নয়: '+error.message;$('#inventoryApprovalRows').innerHTML='<tr><td colspan="6">Inventory API unavailable.</td></tr>'}
   const result=await call('/admin/products/pending');
   $('#pendingRows').innerHTML=result.data.map(p=>'<tr><td>'+(p.image?'<img src="'+esc(p.image)+'" alt="" loading="lazy" style="width:48px;height:48px;object-fit:cover;border-radius:4px">':'—')+'</td><td><b>'+esc(p.name_bn)+'</b><br><small class="muted">'+esc(p.name_en)+'</small></td><td>'+esc(p.seller_name||'—')+'</td><td>'+esc(p.category_slug)+'</td><td class="num">'+money(p.price_bdt)+'</td><td class="num">'+p.stock+'</td><td><button type="button" class="approve" data-id="'+esc(p.id)+'" data-action="approve">অনুমোদন</button> <button type="button" class="reject" data-id="'+esc(p.id)+'" data-action="reject">বাতিল</button></td></tr>').join('')||'<tr><td colspan="7">কোনো পণ্য অনুমোদনের অপেক্ষায় নেই।</td></tr>';
@@ -813,7 +1107,7 @@ $('#orderRows').onchange=async e=>{
   const s=e.target.closest('[data-order-status]');if(!s||!s.value)return;
   try{
     await call('/admin/orders/'+encodeURIComponent(s.dataset.orderStatus)+'/status',{method:'POST',body:JSON.stringify({status:s.value})});
-    showNotice($('#orderMsg'),'অর্ডারের অবস্থা আপডেট হয়েছে ✓','ok');await loadOrders();await loadDashboard();
+    showNotice($('#orderMsg'),'অর্ডারের অবস্থা আপডেট হয়েছে ✓','ok');await loadOrders();await loadDashboard();await loadOverviewAnalytics();
   }catch(err){showNotice($('#orderMsg'),err.message,'err')}
 };
 async function openAdminOrderDetail(orderId){
@@ -882,7 +1176,7 @@ async function openAdminOrderDetail(orderId){
       }else if(shipBtn){
         await call('/admin/shipments/'+encodeURIComponent(shipBtn.dataset.adminShipId)+'/status',{method:'POST',body:JSON.stringify({status:shipBtn.dataset.adminShipSt})});
         showNotice($('#orderMsg'),'শিপমেন্ট স্ট্যাটাস আপডেট হয়েছে ✓','ok');
-        await openAdminOrderDetail(o.id);await loadOrders();await loadDashboard();
+        await openAdminOrderDetail(o.id);await loadOrders();await loadDashboard();await loadOverviewAnalytics();
       }
     }catch(err){showNotice($('#orderMsg'),err.message,'err')}
   };
@@ -910,7 +1204,7 @@ async function openAdminOrderDetail(orderId){
       const fd=Object.fromEntries(new FormData(ev.target));
       await call('/admin/orders/'+encodeURIComponent(o.id)+'/refund',{method:'POST',body:JSON.stringify({amount_bdt:Number(fd.amount_bdt),reason:fd.reason})});
       showNotice($('#orderMsg'),'রিফান্ড অনুমোদিত ও প্রক্রিয়া হয়েছে ✓','ok');
-      box.classList.add('hidden');await loadOrders();await loadDashboard();
+      box.classList.add('hidden');await loadOrders();await loadDashboard();await loadOverviewAnalytics();
     }catch(err){showNotice($('#orderMsg'),err.message,'err')}
   };
 }
@@ -1254,16 +1548,18 @@ $('#storefrontSettingsForm').onsubmit=async e=>{
 
 let lang=localStorage.getItem('haat_lang')||'bn';
 const ADMIN_I18N={
-  bn:{loginTitle:'অ্যাডমিন লগইন',loginSub:'মার্কেটপ্লেস অপারেশন, যাচাই ও অর্থনীতি পরিচালনা করুন।',lblPhone:'মোবাইল নম্বর',lblPass:'পাসওয়ার্ড',btnLogin:'লগইন করুন',consoleTitle:'Admin Operations Console',consoleSub:'বিক্রেতা, পণ্য, অর্ডার, ইনভেন্টরি, পেআউট ও আর্থিক রিপোর্ট নিয়ন্ত্রণ।',btnRefresh:'রিফ্রেশ',btnLogout:'লগআউট',kpiRev:'নিশ্চিত আয় (PAID)',kpiOrd:'মোট অর্ডার',kpiCust:'কাস্টমার',kpiSell:'বিক্রেতা',kpiPendSell:'অপেক্ষমাণ বিক্রেতা',kpiPendProd:'অপেক্ষমাণ পণ্য',kpiProd:'মোট পণ্য',kpiPayout:'পেআউট অপেক্ষমাণ',tabOps:'সেলার, পণ্য ও অর্ডার',tabCust:'কাস্টমার',tabInv:'ইনভেন্টরি অনুমোদন',tabFin:'অর্থ, পেআউট ও রিফান্ড',tabCat:'কুপন, ক্যাটাগরি ও অডিট',tabSet:'ব্যানার, সেটিংস ও রোল',secFin:'আর্থিক সারসংক্ষেপ ও রিপোর্ট'},
-  en:{loginTitle:'Admin Sign In',loginSub:'Manage marketplace operations, approvals, fulfillment, and finance.',lblPhone:'Mobile Number',lblPass:'Password',btnLogin:'Sign In',consoleTitle:'Admin Operations Console',consoleSub:'Control sellers, catalog moderation, orders, inventory, payouts, and financial reports.',btnRefresh:'Refresh',btnLogout:'Logout',kpiRev:'Confirmed Revenue (PAID)',kpiOrd:'Total Orders',kpiCust:'Customers',kpiSell:'Sellers',kpiPendSell:'Pending Sellers',kpiPendProd:'Pending Products',kpiProd:'Total Products',kpiPayout:'Pending Payouts',tabOps:'Sellers, Products & Orders',tabCust:'Customers',tabInv:'Inventory Approvals',tabFin:'Finance, Payouts & Refunds',tabCat:'Coupons, Catalog & Audit',tabSet:'Banners, Settings & Roles',secFin:'Financial Summary & Period Reports'}
+  bn:{loginTitle:'অ্যাডমিন লগইন',loginSub:'মার্কেটপ্লেস অপারেশন, যাচাই ও অর্থনীতি পরিচালনা করুন।',lblPhone:'মোবাইল নম্বর',lblPass:'পাসওয়ার্ড',btnLogin:'লগইন করুন',consoleTitle:'Dashboard',consoleSub:'বিক্রেতা, পণ্য, অর্ডার, ইনভেন্টরি, পেআউট ও আর্থিক রিপোর্ট নিয়ন্ত্রণ।',btnRefresh:'রিফ্রেশ',btnLogout:'লগআউট',kpiRev:'নিশ্চিত আয় (PAID)',kpiOrd:'মোট অর্ডার',kpiCust:'কাস্টমার',kpiSell:'বিক্রেতা',kpiPendSell:'অপেক্ষমাণ বিক্রেতা',kpiPendProd:'অপেক্ষমাণ পণ্য',kpiProd:'মোট পণ্য',kpiPayout:'পেআউট অপেক্ষমাণ',tabOps:'সেলার, পণ্য ও অর্ডার',tabCust:'কাস্টমার',tabInv:'ইনভেন্টরি অনুমোদন',tabFin:'অর্থ, পেআউট ও রিফান্ড',tabCat:'কুপন, ক্যাটাগরি ও অডিট',tabSet:'ব্যানার, সেটিংস ও রোল',secFin:'আর্থিক সারসংক্ষেপ ও রিপোর্ট'},
+  en:{loginTitle:'Admin Sign In',loginSub:'Manage marketplace operations, approvals, fulfillment, and finance.',lblPhone:'Mobile Number',lblPass:'Password',btnLogin:'Sign In',consoleTitle:'Dashboard',consoleSub:'Control sellers, catalog moderation, orders, inventory, payouts, and financial reports.',btnRefresh:'Refresh',btnLogout:'Logout',kpiRev:'Confirmed Revenue (PAID)',kpiOrd:'Total Orders',kpiCust:'Customers',kpiSell:'Sellers',kpiPendSell:'Pending Sellers',kpiPendProd:'Pending Products',kpiProd:'Total Products',kpiPayout:'Pending Payouts',tabOps:'Sellers, Products & Orders',tabCust:'Customers',tabInv:'Inventory Approvals',tabFin:'Finance, Payouts & Refunds',tabCat:'Coupons, Catalog & Audit',tabSet:'Banners, Settings & Roles',secFin:'Financial Summary & Period Reports'}
 };
 function applyAdminLang(){
   const d=ADMIN_I18N[lang]||ADMIN_I18N.bn;
   document.documentElement.lang=lang;
-  $('#langToggle').textContent=lang==='bn'?'EN':'বাংলা';
+  if($('#langToggle'))$('#langToggle').textContent=lang==='bn'?'EN':'বাংলা';
+  if($('#langToggleGuest'))$('#langToggleGuest').textContent=lang==='bn'?'EN':'বাংলা';
   document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.dataset.i18n;if(d[k])el.textContent=d[k]});
 }
 $('#langToggle').onclick=()=>{lang=lang==='bn'?'en':'bn';localStorage.setItem('haat_lang',lang);applyAdminLang()};
+if($('#langToggleGuest'))$('#langToggleGuest').onclick=()=>$('#langToggle').click();
 applyAdminLang();
 
 $('#refreshInventoryAdmin').onclick=()=>loadInventoryAdmin().catch(notify);
